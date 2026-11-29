@@ -1,4 +1,4 @@
-// flow-ses コネクタのツール名（ses-agent の MCP サーバーにあるもの）。アプリにツールを足したり消したりしたら、ここも合わせる。
+// flow-ses コネクタのツール名（Flow SES アプリの MCP サーバーにあるもの）。アプリにツールを足したり消したりしたら、ここも合わせる。
 export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "add_candidate_attachment_from_mail_source",
   "add_candidate_attachment_from_url",

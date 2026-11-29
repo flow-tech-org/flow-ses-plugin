@@ -473,3 +473,9 @@ test("onboarding sets each scheduled task's model itself after creating it", () 
   assert.match(onboarding, /read the task back \(the same tool's get or list\) and check that the model took/u);
   assert.match(onboarding, /\| メール取り込み \| flow-ses を追加 \| 変更なし \| 設定済み \|/u);
 });
+
+test("subagents start as forks (subagent_type fork) with a normal-subagent fallback", () => {
+  for (const name of ["matching-rules", "process-inbox", "register-url-listings"]) {
+    assert.match(read(name), /`subagent_type: "fork"`/u, name);
+  }
+});
