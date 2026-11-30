@@ -252,7 +252,7 @@ Not a question and not an AI step. 配信メールの文面 is an optional step 
 
 ## 6. 定期実行 (`scheduled_tasks`)
 
-Goal: the agent runs the daily work on a schedule. Create these scheduled tasks in the customer's Claude account. Each one must end up with the public plugin repository `flow-tech-org/flow-ses-plugin` added as its repository, and using the flow-ses plugin's flow-ses connector (never another connector with the same tools). The AI cannot attach a connector when it creates a scheduled task, so create them without a connector and ask the customer to add the flow-ses connector to each one on the routines page (step 3).
+Goal: the agent runs the daily work on a schedule. Create these scheduled tasks in the customer's Claude account. Each one must end up using the flow-ses plugin's flow-ses connector (never another connector with the same tools). The AI cannot attach a connector when it creates a scheduled task, so create them without a connector and ask the customer to add the flow-ses connector to each one on the routines page (step 3).
 
 | 名前 | いつ | プロンプト |
 |---|---|---|
@@ -271,7 +271,7 @@ End every prompt (all six, after any lines added in 1) with this 許可の一文
 
 Scheduled runs have nobody to answer a permission question. Each tool call passes a safety check that compares it with what the prompt asked for, so a step the prompt does not clearly allow (for example deleting an old skill-sheet copy) can be refused, and the run then stops short. This line is the customer's permission given in advance. Keep it in every prompt, also when the customer changes a prompt later. When a run still reports a refused step, show the customer the refused tool and offer to add that operation to the list in the line.
 
-The safety check can also fail to give any verdict (a passing server error), and after several refusals or failed checks in a row the run stops and waits for someone to press 許可. The line cannot prevent that. The repository `flow-tech-org/flow-ses-plugin` holds `.claude/settings.json`, which always allows the flow-ses tools (except the four send_ tools, which it blocks), reading the skill files on raw.githubusercontent.com, and the Bash commands the skills use. A task that has this repository added skips the safety check for those calls, so it does not stop for approval. The AI cannot add a repository to a task, so the customer adds it on the routines page together with the connector (step 3). Adding it needs the customer's GitHub connected to Claude; when they have no GitHub, skip the repository and keep only the line.
+The safety check can also fail to give any verdict (a passing server error), and after several refusals or failed checks in a row the run stops and waits for someone to press 許可. The line cannot prevent that. So that the runs can use the flow-ses tools without asking, the customer sets the flow-ses connector's tools to 「常に許可」 in the connector settings (step 3). Keep the four tools that send mail (`send_project_distribution`, `send_candidate_distribution`, `send_matching_new_mail`, `send_conversation_reply`) as they are: scheduled tasks never send mail.
 
 1. Ask when to run メール取り込み, with the choices 「平日 9〜19時の毎時（既定）」, 「毎日 9〜19時の毎時」 (weekends too), 「24時間 毎時」, and 「2時間ごと」 (other hours in the free answer). Say why weekday daytime is the default: each run starts where the previous run started (Flow SES records it), so the first run in the morning, or on Monday, covers the mail that arrived overnight or over the weekend, and nothing is missed; a run with nothing to process still costs about the same as a short run, so night and weekend runs mostly add cost. Convert JST to UTC for the cron and keep the minute at 0. Then ask when to run マッチング作成. Propose the same days and hours as メール取り込み at minute 30 (it works on what メール取り込み registered), with the choices 「メール取り込みと同じ時間帯の30分（おすすめ）」, 「平日だけ」, 「営業時間だけ」, and 「1日数回の決まった時刻」 (for example 9:30 and 13:30; the times in the free answer). Every two hours or another schedule goes in the free answer. The prompts stay the same for any schedule.
    Then ask how 募集終了の整理 should work, as in 4: say first, in one message, that it sets 募集終了 on 募集中の案件・要員 whose 元ソース (mail or URL snapshot) has not come in again for a few business days, that the AI already has default rules, and that you will show them one item at a time. Then ask about each item below one at a time with the question tool (AskUserQuestion, as in Questions), in plain words: show the default in the question and ask 「このままでよいですか。変えますか。使わないですか。」 with the choices given for the item, the default first. Wait for each answer before the next item. When the customer picks or says 「あとは全部このまま」, stop asking and keep the defaults for the rest.
@@ -289,26 +289,25 @@ The safety check can also fail to give any verdict (a passing server error), and
    Then, in one message, tell the customer exactly what to set on each task they now have. Do not just say 「コネクタを追加してください」: name every task and what it needs.
    1. First a table, one row per task that was created, in the order created, with the 名前 exactly as created:
 
-      | 定期実行の名前 | コネクタ | リポジトリ | ネットワーク（許可するドメイン） | モデル |
-      |---|---|---|---|---|
-      | メール取り込み | flow-ses を追加 | flow-tech-org/flow-ses-plugin を追加 | 変更なし | 設定済み |
-      | URL取り込み | flow-ses を追加 | flow-tech-org/flow-ses-plugin を追加 | `docs.google.com`、`*.googleusercontent.com` など（下に一覧） | 設定済み |
+      | 定期実行の名前 | コネクタ | ネットワーク（許可するドメイン） | モデル |
+      |---|---|---|---|
+      | メール取り込み | flow-ses を追加 | 変更なし | 設定済み |
+      | URL取り込み | flow-ses を追加 | `docs.google.com`、`*.googleusercontent.com` など（下に一覧） | 設定済み |
 
       - コネクタ: every task gets the flow-ses connector (the one from the flow-ses plugin). Without it the task cannot reach Flow SES and does nothing.
-      - リポジトリ: every task gets `flow-tech-org/flow-ses-plugin`, so the run does not stop to ask for approval (see the paragraph after the 許可の一文).
       - ネットワーク: only URL取り込み, when that task exists. The task downloads the URLs, so add every ドメイン written in the 会社スキル `## URL取り込み` parts to the allowed domains of the environment the URL取り込み task runs in. Under the table, list them one per line, without duplicates. For every Google Spreadsheet or Doc URL, list both `docs.google.com` and `*.googleusercontent.com`, even when an older 会社スキル writes only `docs.google.com` or one `doc-…googleusercontent.com` host: the export redirects to a host whose first label changes. Without them the download is refused and nothing from that URL is imported. When the customer adds a URL on a new host later, remind them to add its ドメイン there too. Other tasks: 「変更なし」.
-      - モデル: write 「設定済み」 when you set the model and read it back. Only for a task whose model update was refused or did not take, or when the customer created the tasks by hand, write the model chosen in 1 (新着通知 and 募集終了の整理 to Haiku). When every row is 「設定済み」, the connector and the repository (and, for URL取り込み, the network) are the only things the customer sets by hand: say so in one line above the table.
+      - モデル: write 「設定済み」 when you set the model and read it back. Only for a task whose model update was refused or did not take, or when the customer created the tasks by hand, write the model chosen in 1 (新着通知 and 募集終了の整理 to Haiku). When every row is 「設定済み」, the connector, its 「常に許可」 (and, for URL取り込み, the network) are the only things the customer sets by hand: say so in one line above the table.
    2. Then the screen steps as a numbered list, written for the customer to follow without asking:
       1. [ルーチン](https://claude.ai/code/routines) の画面を開く。
       2. 一覧から表の1行目の定期実行（例: 「メール取り込み」）を押して開き、編集を押す。
       3. コネクタの欄で「flow-ses」を追加する（Flow SES プラグインのもの。同じ名前の別のコネクタがあれば、プラグインのものを選ぶ）。
-      4. リポジトリの欄で「flow-tech-org/flow-ses-plugin」を追加する（GitHub を Claude に連携していないときは飛ばす）。
-      5. モデルが「設定済み」でない行は、モデルの欄で表のモデルを選ぶ（すべて「設定済み」なら、この手順は書かない）。
-      6. 保存する。表の残りの定期実行も 2〜6 を同じようにする。
-      7. URL取り込みがあるときだけ: URL取り込みの編集画面で使っている環境を開き、ネットワークの設定で許可するドメインに上の一覧を1行ずつ追加して保存する。
+      4. モデルが「設定済み」でない行は、モデルの欄で表のモデルを選ぶ（すべて「設定済み」なら、この手順は書かない）。
+      5. 保存する。表の残りの定期実行も 2〜5 を同じようにする。
+      6. URL取り込みがあるときだけ: URL取り込みの編集画面で使っている環境を開き、ネットワークの設定で許可するドメインに上の一覧を1行ずつ追加して保存する。
+      7. 最後に1回だけ: Claude の設定のコネクタで flow-ses を開き、ツールの権限を「常に許可」にする。メールを送る4つ（send_project_distribution・send_candidate_distribution・send_matching_new_mail・send_conversation_reply）はそのままにする。これで、人が見ていない回でも「許可しますか」で止まらなくなる。
       Add one line: when the customer edits a prompt there, keep its last line (the 許可の一文). Without it, a step such as replacing an old attachment can be refused while nobody is watching.
    3. End the message with 「終わったら、ひとこと送ってください。」 and wait. Do not ask with the question tool whether it is done.
-   On the customer's next message, if the session's scheduled-task tool can list the tasks with their connectors, check that every task has the flow-ses connector (and the repository, when the tool shows it) and name any task that still lacks it, with the steps for that task only. If the tool cannot show connectors, go on. If the customer says something does not work or cannot be found, ask what they see on the screen (free answer) and help with that step only.
+   On the customer's next message, if the session's scheduled-task tool can list the tasks with their connectors, check that every task has the flow-ses connector and name any task that still lacks it, with the steps for that task only. If the tool cannot show connectors, go on. If the customer says something does not work or cannot be found, ask what they see on the screen (free answer) and help with that step only.
 4. 新着通知: Flow SES has no notification schedule of its own; this task is what posts new matchings to Teams / Slack. Create it only when the `notification` step is done (a Webhook URL is set in 会社設定). When it is not done, do not ask about notification: say in one line that if they want new matchings posted to Teams or Slack, they can set the Webhook in 会社設定 (the `organization` step's `url` as a link) and ask for 導入の続き, and this task is added then. When it is done, ask which days and hours the customer wants, with the choices 「平日 9〜19時の毎時50分（既定）」「土日も 9〜19時」「通知しない」 (other hours in the free answer), and convert JST to UTC for the cron. The notify tools are ADMIN only, so the task must run under an ADMIN's Flow SES connection. Set it to the cheapest model the scheduled-task tool offers (Haiku) with the update after creating, as in 3, because the task only calls two tools. Ask this before 3 and create it in 3 together with the other tasks, so the one settings message in 3 covers it too. If the customer sets a Webhook later, come back and add this task, and give the settings steps of 3 for this task only.
 5. Only after the tasks exist, call `set_onboarding_scheduled_tasks` with `configured: true`. If the customer later deletes them, call it with `configured: false`.
 
