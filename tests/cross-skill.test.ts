@@ -391,7 +391,10 @@ test("onboarding only points to the 配信メールの文面 on 会社設定 and
 test("マッチングは元1件ずつサブエージェントで進め、作る直前に保存値で単価をもう一度確かめる", () => {
   const rules = read("matching-rules");
   assert.match(rules, /## One subagent per anchor/u);
-  assert.match(rules, /start one subagent per anchor with this session's subagent tool \(the Agent \/ Task tool\), several at once \(about 5 at a time\)/u);
+  assert.match(rules, /start one subagent per anchor with this session's subagent tool \(the Agent \/ Task tool\), in groups of up to 10\. Start every subagent of a group in the same message, wait until the whole group has replied, then start the next group/u);
+  assert.match(rules, /reply with one line only: `<anchor id> created=<n> skipped=<n> errors=<n>`/u);
+  assert.match(rules, /\*\*Keep this session small\.\*\*/u);
+  assert.match(rules, /do not read a result file until every group has finished/u);
   assert.match(rules, /do not call `get_matching_instructions`, `get_scheduled_task_last_start`, or `record_scheduled_task_start`/u);
   assert.match(rules, /A subagent that failed or did not finish counts as stopping early/u);
   assert.match(rules, /With one anchor, or when this session has no subagent tool, do steps 2 to 4 here one anchor at a time/u);
@@ -408,7 +411,7 @@ test("マッチングは元1件ずつサブエージェントで進め、作る�
 test("直近の新規マッチングは案件側と要員側を同時にサブエージェントで動かす", () => {
   const skill = read("evaluate-recent-matchings");
   assert.match(skill, /Run the two sides at the same time, not one after the other/u);
-  assert.match(skill, /about 5 at a time in total across both sides/u);
+  assert.match(skill, /in groups of up to 10 in total across both sides/u);
   assert.match(skill, /a subagent cannot start its own subagents, so this session starts them for both sides/u);
   assert.match(skill, /`reused: true`, which is not an error and is not counted as created/u);
   assert.doesNotMatch(skill, /Finish one side before starting the other/u);
