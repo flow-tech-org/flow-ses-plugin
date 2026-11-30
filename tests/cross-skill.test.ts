@@ -28,6 +28,13 @@ test("onboarding guides a non-admin through their own steps only", () => {
   assert.match(onboarding, /Do not try the 管理者 steps\./u);
 });
 
+test("onboarding never reads a skipped question as the default", () => {
+  const onboarding = read("onboarding");
+  assert.match(onboarding, /A skipped question is not an answer\.[^\n]*Never read that as the default, the first choice/u);
+  assert.match(onboarding, /Treat it as 「今はしない」 for what that question decides/u);
+  assert.match(onboarding, /When any question was skipped \(as in Questions\), list them here/u);
+});
+
 test("onboarding runs 募集終了の整理 at 3:00 JST on weekdays by default", () => {
   assert.match(read("onboarding"), /\| 募集終了の整理 \| 平日 3:00 JST \(`0 18 \* \* 0-4` UTC\) \|/u);
 });
