@@ -484,10 +484,12 @@ test("onboarding sets each scheduled task's model itself after creating it", () 
   assert.match(onboarding, /\| メール取り込み \| flow-ses を追加 \| 変更なし \| 設定済み \|/u);
 });
 
-test("scheduled tasks rely on the connector's 常に許可, keeping the send tools as they are", () => {
+test("scheduled tasks allow flow-ses through the environment setup script, keeping the send tools in ask", () => {
   const onboarding = read("onboarding");
-  assert.match(onboarding, /ツールの権限を「常に許可」にする/u);
-  assert.match(onboarding, /メールを送る4つ（send_project_distribution・send_candidate_distribution・send_matching_new_mail・send_conversation_reply）はそのままにする/u);
+  assert.match(onboarding, /許可のセットアップスクリプト/u);
+  assert.match(onboarding, /for pre in \["mcp__flow-ses", "mcp__plugin_flow-ses_flow-ses"\]/u);
+  assert.match(onboarding, /"send_project_distribution", "send_candidate_distribution", "send_matching_new_mail", "send_conversation_reply"/u);
+  assert.doesNotMatch(onboarding, /ツールの権限を「常に許可」にする/u);
   assert.doesNotMatch(onboarding, /flow-tech-org\/flow-ses-plugin」を追加する/u);
 });
 
@@ -498,11 +500,12 @@ test("onboarding starts each company's subagent as soon as its mail pull complet
   assert.match(onboarding, /one company at a time, never in parallel and never in subagents/u);
 });
 
-test("onboarding asks for 常に許可 right after 連携, before the per-company mail sync", () => {
+test("onboarding writes the Claude Code permission settings right after 連携, before the per-company mail sync", () => {
   const onboarding = read("onboarding");
-  const connect = onboarding.indexOf("続けて、Claude の設定のコネクタで flow-ses を開き、ツールの権限を「常に許可」にする");
+  const write = onboarding.indexOf("allow them in Claude Code's own settings");
   const sync = onboarding.indexOf("call `sync_company_recent_mail`");
-  assert.ok(connect > 0 && connect < sync);
+  assert.ok(write > 0 && write < sync);
+  assert.match(onboarding, /to `permissions.allow` add `mcp__flow-ses` and `mcp__plugin_flow-ses_flow-ses`/u);
   assert.match(onboarding, /otherwise asks once per company/u);
 });
 

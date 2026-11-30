@@ -8,7 +8,7 @@ Claude のプラグインです。flow-ses コネクタの接続先と、作業�
 
 - **claude.ai（Pro / Max / Team / Enterprise の各メンバー）:** [カスタマイズ → プラグイン](https://claude.ai/customize/plugins) で「追加」→「マーケットプレイスを追加」→「リポジトリから追加」を押し、URL にこのリポジトリ（`flow-tech-org/flow-ses-plugin`）を入れて、「自動的に同期」はオンのまま「同期」を押します。次にプラグインの探索で「Flow SES」を検索して選び「追加」を押し、プラグインの「コネクタ」タブで flow-ses を連携します（プラグインを入れただけではコネクタは追加されません）。連携するとコネクタ一覧にも入り、定期実行からも使えます。
 - **Claude Code:** `/plugin marketplace add flow-tech-org/flow-ses-plugin` のあと `/plugin install flow-ses@flow-ses`。
-- **定期実行と Claude Code on the web:** プラグインのスキルが読み込まれない場合があります。そのときは `https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/<名前>/SKILL.md` を読めば同じ手順で動きます。定期実行が人の見ていない回に「許可しますか」で止まらないよう、Claude の設定のコネクタで flow-ses のツールを「常に許可」にしてください（メールを送る send_ の4つは除く）。
+- **定期実行と Claude Code on the web:** プラグインのスキルが読み込まれない場合があります。そのときは `https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/<名前>/SKILL.md` を読めば同じ手順で動きます。定期実行も Claude Code on the web も Claude Code のセッションなので、claude.ai のコネクタの「常に許可」は効きません。人の見ていない回に「許可しますか」で止まらないよう、定期実行が使う環境のセットアップスクリプトで `~/.claude/settings.json` の `permissions.allow` に `mcp__flow-ses` を、`permissions.ask` にメールを送る send_ の4つを入れてください（導入スキルの手順6が貼る内容を示します）。
 
 組織のマーケットプレイス（組織設定 → Plugins & skills）は非公開か internal のリポジトリしか登録できません。組織でまとめて配るときは、このリポジトリを自社の非公開リポジトリに複製して登録します。複製には、こちらの更新は自動では届きません。
 
