@@ -491,6 +491,13 @@ test("scheduled tasks rely on the connector's 常に許可, keeping the send too
   assert.doesNotMatch(onboarding, /flow-tech-org\/flow-ses-plugin」を追加する/u);
 });
 
+test("onboarding starts each company's subagent as soon as its mail pull completes", () => {
+  const onboarding = read("onboarding");
+  assert.match(onboarding, /Start that company's subagent from 4 right away in the background/u);
+  assert.match(onboarding, /The subagents only read the ledger, not the mailbox/u);
+  assert.match(onboarding, /one company at a time, never in parallel and never in subagents/u);
+});
+
 test("onboarding asks for 常に許可 right after 連携, before the per-company mail sync", () => {
   const onboarding = read("onboarding");
   const connect = onboarding.indexOf("続けて、Claude の設定のコネクタで flow-ses を開き、ツールの権限を「常に許可」にする");
