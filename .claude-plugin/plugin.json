@@ -1,7 +1,7 @@
 {
   "name": "flow-ses",
   "displayName": "Flow SES",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Flow SES の案件・要員・マッチングの台帳に Claude をつなぎ、メール取り込み・マッチング作成・導入を進めます。",
   "author": {
     "name": "Flow SES"
@@ -9,6 +9,11 @@
   "homepage": "https://github.com/flow-tech-org/flow-ses-plugin",
   "repository": "https://github.com/flow-tech-org/flow-ses-plugin",
   "license": "MIT",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": {
+    "flow-ses": {
+      "type": "http",
+      "url": "https://flowses.flowtech.co.jp/api/mcp"
+    }
+  },
   "skills": "./skills/"
 }

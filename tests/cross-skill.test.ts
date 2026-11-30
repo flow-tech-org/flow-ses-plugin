@@ -423,7 +423,7 @@ test("onboarding ends every scheduled-task prompt with the advance permission li
 test("onboarding gives hand-work steps per scheduled task and asks for a report instead of a question card", () => {
   const onboarding = read("onboarding");
   assert.match(onboarding, /is not a question\. Never ask with the question tool whether it is done/u);
-  assert.match(onboarding, /\| 定期実行の名前 \| コネクタ \| ネットワーク（許可するドメイン） \| モデル \|/u);
+  assert.match(onboarding, /\| 定期実行の名前 \| コネクタ \| リポジトリ \| ネットワーク（許可するドメイン） \| モデル \|/u);
   assert.match(onboarding, /End the message with 「終わったら、ひとこと送ってください。」 and wait\. Do not ask with the question tool whether it is done\./u);
   assert.doesNotMatch(onboarding, /[Aa]sk (with the choices )?「(設定した|できた|登録した)」/u);
 });
@@ -471,7 +471,20 @@ test("onboarding sets each scheduled task's model itself after creating it", () 
   const onboarding = read("onboarding");
   assert.match(onboarding, /Right after creating each task, update it with the model chosen in 1/u);
   assert.match(onboarding, /read the task back \(the same tool's get or list\) and check that the model took/u);
-  assert.match(onboarding, /\| メール取り込み \| flow-ses を追加 \| 変更なし \| 設定済み \|/u);
+  assert.match(onboarding, /\| メール取り込み \| flow-ses を追加 \| flow-tech-org\/flow-ses-plugin を追加 \| 変更なし \| 設定済み \|/u);
+});
+
+test("scheduled tasks get the plugin repository so its settings allow the flow-ses tools without approval", () => {
+  const onboarding = read("onboarding");
+  assert.match(onboarding, /added as its repository/u);
+  assert.match(onboarding, /リポジトリの欄で「flow-tech-org\/flow-ses-plugin」を追加する/u);
+  const settings = JSON.parse(readFileSync(new URL("../.claude/settings.json", import.meta.url), "utf8"));
+  assert.ok(settings.permissions.allow.includes("mcp__flow-ses"));
+  assert.ok(settings.permissions.allow.includes("WebFetch(domain:raw.githubusercontent.com)"));
+  for (const tool of ["send_project_distribution", "send_candidate_distribution", "send_matching_new_mail", "send_conversation_reply"]) {
+    assert.ok(settings.permissions.deny.includes(`mcp__flow-ses__${tool}`), tool);
+  }
+  assert.ok(!settings.permissions.allow.some((rule) => /send_/u.test(rule)));
 });
 
 test("subagents start as forks (subagent_type fork) with a normal-subagent fallback", () => {
