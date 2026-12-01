@@ -507,6 +507,7 @@ test("onboarding writes the Claude Code permission settings right after 連携, 
   assert.ok(write > 0 && write < sync);
   assert.match(onboarding, /to `permissions.allow` add `mcp__flow-ses` and `mcp__plugin_flow-ses_flow-ses`/u);
   assert.match(onboarding, /otherwise asks once per company/u);
+  assert.match(onboarding, /Claude may change its own permissions only when the customer asked for it in their own message/u);
 });
 
 test("subagents start as forks (subagent_type fork) with a normal-subagent fallback", () => {
