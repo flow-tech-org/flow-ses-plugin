@@ -493,6 +493,19 @@ test("scheduled tasks allow flow-ses through the environment setup script, keepi
   assert.doesNotMatch(onboarding, /flow-tech-org\/flow-ses-plugin」を追加する/u);
 });
 
+test("onboarding and the scheduled tasks run in the dedicated Flow SES environment", () => {
+  const onboarding = read("onboarding");
+  assert.match(onboarding, /a dedicated Claude environment named 「Flow SES」/u);
+  assert.match(onboarding, /`agentEnvironment.allowedDomains` from `get_onboarding_status`/u);
+  assert.match(onboarding, /When this session has a tool that creates a cloud environment/u);
+  assert.match(onboarding, /When there is no such tool, or the call is refused or declined, give the steps in chat instead/u);
+  assert.doesNotMatch(onboarding, /導入ガイドの「先に1回だけ/u);
+  assert.match(onboarding, /「環境を作ってから開き直す（おすすめ）」「このまま進める」/u);
+  assert.match(onboarding, /Create them in the 「Flow SES」 environment/u);
+  assert.match(onboarding, /各定期実行の環境が「Flow SES」になっていることを確かめる/u);
+  assert.doesNotMatch(onboarding, /定期実行用の環境を1つ新しく作る/u);
+});
+
 test("onboarding starts each company's subagent as soon as its mail pull completes", () => {
   const onboarding = read("onboarding");
   assert.match(onboarding, /Start that company's subagent from 4 right away in the background/u);
