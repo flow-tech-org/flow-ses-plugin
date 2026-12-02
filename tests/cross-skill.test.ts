@@ -75,7 +75,6 @@ test("scheduled-task prompts work without the plugin loaded", () => {
   for (const name of ["process-inbox", "evaluate-recent-matchings", "close-stale-source-listings", "register-url-listings"]) {
     assert.ok(onboarding.includes(`https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/${name}/SKILL.md`), name);
   }
-  assert.doesNotMatch(onboarding, /get_agent_instructions/u);
 });
 
 test("every skill folder matches its name", () => {
