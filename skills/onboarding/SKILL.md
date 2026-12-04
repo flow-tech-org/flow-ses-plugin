@@ -36,6 +36,9 @@ The customer opened this session from the Flow SES 導入ガイド (`/onboarding
     - 会社名 (会社設定): 「会社名」の「編集」を押し、会社名を入れて「保存」を押す。
     - ログインドメイン (会社設定): 「ログインするドメイン」の「Microsoft で追加」（Google のアカウントなら「Google で追加」）を押し、そのドメインのアカウントでログインして確認する。追加したドメインが一覧に出れば完了。
     - Teams・Slack の通知先 (会社設定): 「Teams通知」か「Slack通知」の「編集」を押し、「投稿先の名前」と「Webhook URL」を入れて「保存」を押す。
+    - Webhook URL の作り方 (for `notification`, give these before the 会社設定 steps, and only the one for the tool the customer uses; when you do not know which, give both, short):
+      - Teams: 投稿したいチャネルの「…」（その他のオプション）から「ワークフロー」を開き、テンプレート「Webhook アラートをチャネルに送信する」を選ぶ。チームとチャネルを確かめて「保存」を押し、表示された Webhook の URL を「コピー」する。ワークフローは作った人のアカウントに属するので、共有のアカウントで作るか共同所有者を足しておく。
+      - Slack: [Slack API のアプリ一覧](https://api.slack.com/apps) で「Create New App」→「From scratch」を選び、アプリ名と投稿先のワークスペースを決めて作る。左のメニューの「Incoming Webhooks」で「Activate Incoming Webhooks」をオンにし、「Add New Webhook」で投稿したいチャンネルを選んで「許可する」を押す。発行された `https://hooks.slack.com/services/` で始まる URL をコピーする。（Slack API の画面は英語表示です。）
     - メールの接続 (ユーザー設定): 「Outlook接続」の「Outlookを接続」（Gmail なら「Gmail接続」の「Gmailを接続」）を押し、出てきた Microsoft・Google の画面で許可する。再接続が必要なときは同じ場所の「Outlookを再認証」「Gmailを再接続」を押す。会社の管理者の同意が必要と出たら、その画面を会社の Microsoft 365 管理者に見せて同意してもらう。
     - 配信メールの文面 (会社設定): 「配信メールの文面」で今の文面を確かめる。変えるときは「編集」を押し、変えたい欄を書き換えて「保存」を押す。空の欄は既定の文面を使う。
     - 下書き署名 (ユーザー設定): 「下書き署名」の「編集」を押し、署名を入れて「署名を保存」を押す。
