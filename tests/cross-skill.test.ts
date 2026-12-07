@@ -12,8 +12,18 @@ test("matching skills cover company URL register runs", () => {
   }
 });
 
-test("onboarding sets up the new-matching notification as an agent task", () => {
-  assert.match(read("onboarding"), /\| 新着通知 \|[^\n]*notify_new_matchings_to_teams と notify_new_matchings_to_slack/u);
+test("new matchings are posted at the end of the matching task, with no 新着通知 task", () => {
+  const onboarding = read("onboarding");
+  assert.doesNotMatch(onboarding, /\| 新着通知 \|/u);
+  assert.match(onboarding, /4\. 新着通知: there is no 新着通知 task\./u);
+  assert.match(onboarding, /the マッチング作成 task posts new matchings to Teams \/ Slack at the end of every run/u);
+  assert.match(onboarding, /End every prompt \(all five,/u);
+  const recent = read("evaluate-recent-matchings");
+  assert.match(recent, /### 3\. Notify new matchings \(scheduled run\)/u);
+  assert.match(recent, /Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once/u);
+  assert.match(recent, /also when both sides had zero anchors, and also when a side failed/u);
+  assert.match(recent, /A notification problem never makes the run or a side fail/u);
+  assert.match(recent, /Only this session calls them, never a subagent/u);
 });
 
 test("onboarding continues in the same session after the connector is connected", () => {
@@ -60,8 +70,8 @@ test("onboarding asks the scheduled-task model with Sonnet as the default", () =
   assert.match(read("onboarding"), /ask which model the tasks run on, with the question tool \(AskUserQuestion/u);
   assert.match(read("onboarding"), /「Sonnet（既定・おすすめ）」「Haiku」 \(no 「タスクごとに選ぶ」 choice\)/u);
   assert.match(read("onboarding"), /「API料金換算で約5倍」/u);
-  assert.match(read("onboarding"), /新着通知 and 募集終了の整理 always run on Haiku and are not asked/u);
-  assert.match(read("onboarding"), /\(新着通知 and 募集終了の整理 to Haiku\)/u);
+  assert.match(read("onboarding"), /募集終了の整理 always runs on Haiku and is not asked/u);
+  assert.match(read("onboarding"), /\(募集終了の整理 to Haiku\)/u);
 });
 
 test("mail ingest handles mail oldest first and finishes each before the next", () => {
@@ -426,7 +436,7 @@ test("直近の新規マッチングは案件側と要員側を同時にサブ�
 
 test("onboarding ends every scheduled-task prompt with the advance permission line", () => {
   const onboarding = read("onboarding");
-  assert.match(onboarding, /End every prompt \(all six, after any lines added in 1\) with this 許可の一文, word for word:/u);
+  assert.match(onboarding, /End every prompt \(all five, after any lines added in 1\) with this 許可の一文, word for word:/u);
   assert.match(onboarding, /> この定期実行は人が見ていないときに動く。[^\n]*すべて事前に許可している。確認を求めずにそのまま実行する。手順書が禁じている操作とメールの送信はしない。/u);
 });
 
