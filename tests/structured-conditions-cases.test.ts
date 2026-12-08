@@ -270,3 +270,12 @@ test("ingests only create skills; grouping and 上位スキル are the スキル
   assert.match(inbox, /Do not group names or set 上位スキル here/u);
   assert.doesNotMatch(inbox, /Group true synonyms/u);
 });
+
+test("structured conditions reads arrow-style 商流 and keeps depth lines unreplaced in the overview", () => {
+  assert.match(conditions, /`クライアント → 弊社` → `2`/u);
+  assert.match(conditions, /この矢印は表に含まれるので `-1` にしない/u);
+  assert.match(conditions, /商流・所属・商流制限の行は概要でも原文の書き方のまま残し、置換しない/u);
+  assert.match(conditions, /do not put depth edits in `replacements`/u);
+  assert.doesNotMatch(conditions, /協力会社 → /u);
+  assert.match(inbox, /do not put depth in `replacements`/u);
+});
