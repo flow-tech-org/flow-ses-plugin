@@ -412,6 +412,8 @@ test("マッチングは元1件ずつサブエージェントで進め、作る�
   assert.match(rules, /reply with one line only: `<anchor id> created=<n> skipped=<n> errors=<n>`/u);
   assert.match(rules, /\*\*Keep this session small\.\*\*/u);
   assert.match(rules, /do not read a result file until every group has finished/u);
+  assert.match(rules, /This is about price only, not a limit: there is no cost, token, or anchor cap on a run\. Never stop early/u);
+  assert.match(read("evaluate-recent-matchings"), /run every group to the end however many anchors there are: the run has no cost or count cap/u);
   assert.match(rules, /do not call `get_matching_instructions`, `get_scheduled_task_last_start`, or `record_scheduled_task_start`/u);
   assert.match(rules, /A subagent that failed or did not finish counts as stopping early/u);
   assert.match(rules, /With one anchor, or when this session has no subagent tool, do steps 2 to 4 here one anchor at a time/u);
