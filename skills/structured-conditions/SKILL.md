@@ -64,7 +64,7 @@ Google Drive のフォルダ URL はスキルシートのファイルではな�
 
 Do not add lines that are not in the source, including `会社:` and 区分. Skill lines, 万円 / 単価, 場所 / 都道府県, and 勤務形態 stay in the 原文. The overview excerpt may keep the lines that belong to this record.
 
-A source that names several people keeps the full text once on that source (URL originalText or MailReference.bodyText). Do not keep only this person's block in the 原文. The title may be this person's display name, and the registration skill may still rewrite depth tokens in that title. Each record's overview excerpt is only this person's lines.
+A source that names several people keeps the full text once on that source (URL originalText or MailReference.bodyText). Do not keep only this person's block in the 原文. The title may be this person's display name. Do not rewrite 商流, 所属, or 商流制限 depth in the title either; keep the source wording. Each record's overview excerpt is only this person's lines.
 
 Depth is also written on `projectCondition` / `candidateCondition`. Read it from the source. Do not read it back from a previously rewritten overview. 自社 (`affiliationDepth` 0, source 所属 「弊社…」) stays 0.
 

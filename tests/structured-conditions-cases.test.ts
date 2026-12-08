@@ -278,4 +278,7 @@ test("structured conditions reads arrow-style 商流 and keeps depth lines unrep
   assert.match(conditions, /do not put depth edits in `replacements`/u);
   assert.doesNotMatch(conditions, /協力会社 → /u);
   assert.match(inbox, /do not put depth in `replacements`/u);
+  assert.match(conditions, /Do not rewrite 商流, 所属, or 商流制限 depth in the title either/u);
+  assert.doesNotMatch(conditions, /may still rewrite depth tokens/u);
+  assert.match(inbox, /Do not rewrite 商流, 所属, or 商流制限 depth in the title\./u);
 });
