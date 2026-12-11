@@ -271,14 +271,15 @@ test("ingests only create skills; grouping and 上位スキル are the スキル
   assert.doesNotMatch(inbox, /Group true synonyms/u);
 });
 
-test("structured conditions reads arrow-style 商流 and keeps depth lines unreplaced in the overview", () => {
+test("structured conditions covers arrow-style 商流 ending at the listing company's 弊社", () => {
   assert.match(conditions, /`クライアント → 弊社` → `2`/u);
+  assert.match(conditions, /`商流：クライアント → 弊社` → `商流：クライアント → 協力会社 → 弊社`/u);
   assert.match(conditions, /この矢印は表に含まれるので `-1` にしない/u);
-  assert.match(conditions, /商流・所属・商流制限の行は概要でも原文の書き方のまま残し、置換しない/u);
-  assert.match(conditions, /do not put depth edits in `replacements`/u);
-  assert.doesNotMatch(conditions, /協力会社 → /u);
-  assert.match(inbox, /do not put depth in `replacements`/u);
-  assert.match(conditions, /Do not rewrite 商流, 所属, or 商流制限 depth in the title either/u);
+  assert.match(conditions, /An arrow chain that ends with the listing company's `弊社`/u);
+  assert.match(conditions, /`貴社まで` → `弊社まで`/u);
+  assert.doesNotMatch(conditions, /`貴社N社先` は宛先が自社なので置換しない/u);
+  assert.match(inbox, /`replacements` carry 商流, 所属, and 商流制限 depth for the overview/u);
+  assert.match(conditions, /Do not rewrite 商流, 所属, or 商流制限 depth in the title; keep the source wording there/u);
   assert.doesNotMatch(conditions, /may still rewrite depth tokens/u);
   assert.match(inbox, /Do not rewrite 商流, 所属, or 商流制限 depth in the title\./u);
 });

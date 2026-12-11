@@ -300,12 +300,11 @@ test("inbox skill includes 週1–4 when full remote and on-site are both allowe
   assert.doesNotMatch(conditions, /`一部リモート不可` が明示されているときは立てない/u);
 });
 
-test("inbox skill keeps 商流 lines in the overview as the source writes them", () => {
+test("inbox skill rewrites 商流 lines in the overview to the structured depth", () => {
   assert.match(skill, /do \*\*not\*\* apply the distribution ±5万 shift/u);
   assert.match(skill, /keep the mail body as written/u);
   assert.match(skill, /Do not rewrite 商流, 所属, or 商流制限 in the 原文/u);
-  assert.match(skill, /Do not put 商流, 所属, or 商流制限 depth in `replacements`; those lines stay as written/u);
-  assert.doesNotMatch(skill, /`replacements` carry 商流/u);
+  assert.match(skill, /`replacements` carry 商流, 所属, and 商流制限 depth/u);
   assert.match(skill, /Do not drop greetings, contacts, or other people/u);
   assert.match(skill, /Do not use multiple entries to trim the 原文/u);
   assert.match(skill, /The 原文 keeps the source 所属 line/u);
@@ -340,7 +339,7 @@ test("inbox skill registers partner candidate affiliation from 自社 viewpoint"
   assert.match(skill, /Do not pass `ownCompany: true`/u);
   assert.match(skill, /Do not require an email/u);
   assert.match(skill, /Structured 所属 is 1 \(弊社 → 1社先\)/u);
-  assert.match(skill, /The overview keeps the source 所属 line; do not rewrite it/u);
+  assert.match(skill, /Overview recipe replacements state the 自社 label \(1社先…\), one hop only/u);
   assert.match(skill, /Do not add a second hop on top of an already-deepened depth/u);
   assert.match(skill, /Stay on `create_candidates_from_mail_source`/u);
   assert.match(skill, /Do not call `create_candidate` for a 協力会社「弊社」/u);
