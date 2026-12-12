@@ -6,7 +6,7 @@ description: >-
   at the last recorded start) by passing new 案件 to
   flow-ses:evaluate-project-matchings and new 要員 to
   flow-ses:evaluate-candidate-matchings. A scheduled run ends by posting the new
-  matchings to Teams / Slack. Use for 直近の新規案件・要員のマッチング. Do not use for a
+  matchings to Teams / Slack / LINE. Use for 直近の新規案件・要員のマッチング. Do not use for a
   full rematch, registration, or sending mail.
 ---
 
@@ -14,7 +14,7 @@ description: >-
 
 ## Scope summary
 
-Evaluate matchings for PROJECT and CANDIDATE records created in a recent window. Start is a user-specified instant, else the executedAt from the previous result of this skill when that result is available, else today 00:00 JST. A scheduled run (定期実行) instead starts at the last start recorded with get_scheduled_task_last_start and records its own start right away. End is now. List with createdAfter / createdBefore and recruitmentStatuses ["unset"]. Pass only the new PROJECT ids to flow-ses:evaluate-project-matchings (partners: all 募集中 candidates). Pass only the new CANDIDATE ids to flow-ses:evaluate-candidate-matchings (partners: all 募集中 projects). Never pass both id sets into one skill. An empty side is not called and is still reported as evaluated with zero anchors. A scheduled run ends by calling `notify_new_matchings_to_teams` and `notify_new_matchings_to_slack` once each, so new matchings reach Teams / Slack right after they are made. Do not send mail. Use when the user asks to match recent listings, 直近の新規案件・要員のマッチング, or listings created since the last run. Do not use for a full 募集中 rematch, listing registration, or sending mail.
+Evaluate matchings for PROJECT and CANDIDATE records created in a recent window. Start is a user-specified instant, else the executedAt from the previous result of this skill when that result is available, else today 00:00 JST. A scheduled run (定期実行) instead starts at the last start recorded with get_scheduled_task_last_start and records its own start right away. End is now. List with createdAfter / createdBefore and recruitmentStatuses ["unset"]. Pass only the new PROJECT ids to flow-ses:evaluate-project-matchings (partners: all 募集中 candidates). Pass only the new CANDIDATE ids to flow-ses:evaluate-candidate-matchings (partners: all 募集中 projects). Never pass both id sets into one skill. An empty side is not called and is still reported as evaluated with zero anchors. A scheduled run ends by calling `notify_new_matchings_to_teams`, `notify_new_matchings_to_slack`, and `notify_new_matchings_to_line` once each, so new matchings reach Teams / Slack / LINE right after they are made. Do not send mail. Use when the user asks to match recent listings, 直近の新規案件・要員のマッチング, or listings created since the last run. Do not use for a full 募集中 rematch, listing registration, or sending mail.
 
 Find PROJECT and CANDIDATE records created in a half-open window, then hand each side to its matching skill. This skill does not judge fits and does not call `create_matching`. Project anchors go only to `flow-ses:evaluate-project-matchings`. Candidate anchors go only to `flow-ses:evaluate-candidate-matchings`. Do not send mail. Do not create Outlook drafts.
 
@@ -94,10 +94,10 @@ Do not start a full 募集中 rematch. Do not pair the two new sets with each ot
 
 ### 3. Notify new matchings (scheduled run)
 
-A scheduled run ends here, after step 2 has finished (also when both sides had zero anchors, and also when a side failed). Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once. Skip this step only when the run prompt says 「新着通知はしない」. A run that is not scheduled calls them only when the user asks for the notification.
+A scheduled run ends here, after step 2 has finished (also when both sides had zero anchors, and also when a side failed). Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once, then `notify_new_matchings_to_line` once. Skip this step only when the run prompt says 「新着通知はしない」. A run that is not scheduled calls them only when the user asks for the notification.
 
 - Each tool posts every matching created since its own last notified position, not only the ones this run made, so matchings made by hand or by mail import since the last post go out too. Do not pass ids or a window, and do not post anything yourself.
-- `not-configured` (no Webhook URL in 会社設定) is not an error: do nothing more for that channel. `empty` means nothing new. `busy` and `failed` keep the position, so the next run sends the same range again: report them and do not retry in this run.
+- `not-configured` (no Webhook URL in 会社設定, or for LINE no LINE連携 or no 通知先) is not an error: do nothing more for that channel. `empty` means nothing new. `busy` and `failed` keep the position, so the next run sends the same range again: report them and do not retry in this run.
 - The tools are ADMIN only. When a call is refused for the role or scope, report it in one line (「通知は ADMIN の Flow SES 連携で動かす必要があります」) and go on. A notification problem never makes the run or a side fail, and never changes the matching result.
 
 ## Result

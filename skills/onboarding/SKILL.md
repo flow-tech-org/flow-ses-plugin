@@ -6,7 +6,8 @@ description: >-
   ledger, choose mail ingest folders, read each partner's mail of a period the customer picks (default 1 week) and propose a
   会社スキル for each partner whose mail needs its own reading rules (or keep the
   shared skills only), register each partner's
-  URL (spreadsheet, shared file, or page that opens without signing in) for import, ask how matchings should be narrowed and
+  URL (spreadsheet, shared file, or page that opens without signing in) for import, set up
+  公式LINE import when partners send listings on LINE, ask how matchings should be narrowed and
   compared and save them as マッチングの指示, ask how 募集終了の整理 should
   close listings, and create the scheduled tasks,
   skipping steps already done so an
@@ -242,6 +243,23 @@ Goal: partner companies that publish their 案件・要員 at a URL anyone can o
 
 4. Save it with `set_company_skill` as in 2.5, without showing the text or asking again: the OK in 2.3 covers it. Say in one line which company's 会社スキル got the URL.
 
+## 3b. 公式LINE
+
+Goal: when partners send 案件・要員 to the customer's 公式LINE (LINE Official Account), one to one or in a group, those messages come into the LINE台帳 and the scheduled LINE取り込み (`flow-ses:process-line`) turns them into 案件・要員. `get_onboarding_status` has no step for this, so ask once, right after 3: whether any partner sends listings on 公式LINE, with the choices 「LINE では受け取っていない」「今はしない（あとで設定する）」, and the question ending 「LINE で受け取っているときは、下の「その他」にそう書いてください（どの会社か分かれば会社名も）。」. On either choice, skip to 4. Only an ADMIN can do this section.
+
+1. Connection (hand work, as in Questions: no question card). In one message give these steps, with the 会社設定 link from `get_onboarding_status`:
+   1. LINE Official Account Manager で、使っている公式アカウントの「設定」→「Messaging API」を開き、「Messaging APIを利用する」を押して有効にする（プロバイダーは自社のものを選ぶ）。
+   2. グループで受け取るときだけ: 「設定」→「アカウント設定」の「グループ・複数人トークへの参加」を「参加を許可する」にする。
+   3. LINE Developers コンソールでそのチャネルを開き、「チャネル基本設定」の「チャネルID」と「チャネルシークレット」を、Flow SES の会社設定「LINE連携」の「設定」に貼り付けて「保存」を押す（保存時に LINE へつないで確かめる）。
+   4. 会社設定に出た「Webhook URL」を「コピー」し、LINE Developers の「Messaging API設定」の「Webhook URL」に貼り付けて「更新」、「検証」で成功を確かめ、「Webhookの利用」をオンにする。
+   5. 公式アカウントのチャットはそのまま使える。オンにしたあと、チャットで返信できることを一度確かめる。
+   End with 「終わったら、ひとこと送ってください。」 and wait. Say that every talk of the account is stored except the LINE通知 destination, so the customer should use an official account meant for partners.
+2. Talks. LINE has no API that lists friends or groups, so a talk (a 1:1 friend or a group) shows up in Flow SES only after it sends a message, a person adds the account as a friend, or the account is invited to a group (invite the 公式アカウント to each partner group that shares listings). Call `list_line_talks` with `unlinked: true` and show the talks as a table (名前, 1対1 / グループ, 最後に届いた日時). When no talk is listed yet, say that talks appear after the partner's next message, and that they can come back with 「LINE の会社を付ける」.
+3. Companies. A person links each partner talk to its company on the [LINE台帳](https://<Flow SES のアドレス>/line-sources) screen: press the talk's name, press 「編集」, pick the company in 「会社」, and press 「保存」. (The same link can also be made on the 会社台帳 under the company's 「LINE」.) One talk belongs to one company (a group holds one partner). Messages of a linked talk get that company, including the ones that came before. Suggest which talk fits which company by the names (a group name often carries it) as a table, but the customer does the linking: give the steps and wait as in 1. Leave the customer's own staff talks unlinked: `flow-ses:process-line` decides the company of their forwarded listings from the text. The AI never links a talk.
+4. 会社スキル: add a `## LINE取り込み` section to a company's 会社スキル only when its LINE messages need their own reading rules (例: one message lists several 要員 split by a line of ＝, or a skill sheet always follows as an image). Ask once, in the same way as 2, and leave it out otherwise.
+5. LINE通知 (optional, like `notification`): 通知を受ける人が公式アカウントを友だち追加する（社内グループなら公式アカウントを招待する）。そのトークが [LINE台帳](https://<Flow SES のアドレス>/line-sources) に出たら、トーク名を押して「編集」で「新着マッチングの通知先にする」にチェックを入れて「保存」する（管理者だけ。通知先は1つだけ）。協力会社が入ったグループは通知先にしない。Say that the free plan of LINE sends 200 messages a month and every notification is one, and that it can be set later.
+6. Remember that LINE is used: 6 creates the LINE取り込み task.
+
 ## 4. マッチングの指示
 
 Goal: the scheduled マッチング作成 narrows, judges, and writes reasons the way this customer does. The matching skills' own rules are the defaults (共通の決まり). The customer's changes are saved as three instructions for the AI in 会社設定の「マッチングの指示」: 絞り込み方 (how to narrow the counterpart search), 比較の仕方 (how to judge a found pair), and 理由の書き方 (how to write the matching reason). `flow-ses:evaluate-project-matchings` and `flow-ses:evaluate-candidate-matchings` read them with `get_matching_instructions` at the start of every run and follow them over the defaults. The `matching_instructions` step is `done` when any field has text. When it is `done`, call `get_matching_instructions`, show it, and ask whether to change it, with the choices 「このまま」「最初から質問に答え直す」 and the question ending with 「変えるときは、下の「その他」に変え方を書いてください。」. On このまま, go to 5. On 最初から質問に答え直す, ask the questions below as for `todo`. When the customer writes a change, fix only that field as in 4. When it is `todo`, ask the questions below; the customer may keep the 共通の決まり, and then the step stays `todo` and does not block 定期実行.
@@ -279,6 +297,7 @@ Goal: the agent runs the daily work on a schedule. Create these scheduled tasks 
 | 名前 | いつ | プロンプト |
 |---|---|---|
 | メール取り込み | 平日 9〜19時 JST の毎時0分 (`0 0-10 * * 1-5` UTC) | Flow SES プラグインの process-inbox スキルに従って実行。プラグインが読み込まれていなければ https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/process-inbox/SKILL.md を読んで従い、その中の flow-ses:<名前> は同じ場所の <名前>/SKILL.md を読む。定期実行として、前回の開始時刻から処理する。 |
+| LINE取り込み | 平日 9〜19時 JST の毎時15分 (`15 0-10 * * 1-5` UTC) | Flow SES プラグインの process-line スキルに従って実行。プラグインが読み込まれていなければ https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/process-line/SKILL.md を読んで従い、その中の flow-ses:<名前> は同じ場所の <名前>/SKILL.md を読む。定期実行として、前回の開始時刻から処理する。 |
 | マッチング作成 | 平日 9〜19時 JST の毎時30分 (`30 0-10 * * 1-5` UTC) | Flow SES プラグインの evaluate-recent-matchings スキルに従って実行。プラグインが読み込まれていなければ https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/evaluate-recent-matchings/SKILL.md を読んで従い、その中の flow-ses:<名前> は同じ場所の <名前>/SKILL.md を読む。定期実行として、前回の開始時刻から処理する。 |
 | 募集終了の整理 | 平日 3:00 JST (`0 18 * * 0-4` UTC) | Flow SES プラグインの close-stale-source-listings スキルに従って実行。プラグインが読み込まれていなければ https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/close-stale-source-listings/SKILL.md を読んで従い、その中の flow-ses:<名前> は同じ場所の <名前>/SKILL.md を読む。最初に Bash で `TZ=Asia/Tokyo date +%F` を実行してその日を実行日とし、直近3営業日（土日祝を除く）を窓にする。 |
 | URL取り込み | 平日 9:00・13:00 JST (`0 0,4 * * 1-5` UTC) | Flow SES プラグインの register-url-listings スキルに従い、「## URL取り込み」の節を持つ会社スキルすべてを対象に実行。プラグインが読み込まれていなければ https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/register-url-listings/SKILL.md を読んで従い、その中の flow-ses:<名前> は同じ場所の <名前>/SKILL.md を読む。 |
@@ -286,7 +305,7 @@ Goal: the agent runs the daily work on a schedule. Create these scheduled tasks 
 
 The prompts fall back to the public skill files on GitHub, so the tasks work even when the scheduled session does not load the plugin, and they always follow the latest published procedure. Keep that wording.
 
-End every prompt (all five, after any lines added in 1) with this 許可の一文, word for word:
+End every prompt (all five, and LINE取り込み when it is created, after any lines added in 1) with this 許可の一文, word for word:
 
 > この定期実行は人が見ていないときに動く。手順書が指示する操作（Flow SES への登録・更新・紐づけ、募集終了・却下の設定、古い添付ファイルの削除と差し替え、スキル辞書の別名へのまとめと上位スキルの設定、手順書と URL の取得、通知の送信）は、すべて事前に許可している。確認を求めずにそのまま実行する。手順書が禁じている操作とメールの送信はしない。
 
@@ -327,6 +346,7 @@ PY
    These do not change and are not asked; say them in one line after the items: 元ソースが1件もない案件・要員（手で入れたもの）は閉じない、確認中・提案中のマッチングがあれば閉じない、募集終了を募集中に戻さない、メールは送らない。
    Put only the answers that differ from the default into the 募集終了の整理 prompt: for 2, replace 「直近3営業日」 in the prompt with 「直近N営業日」; for 3 and 4, add short Japanese lines at the end: 「対象外の会社: <会社名>、<会社名>。」 and 「未設定のマッチングの却下はしない。」. With every default kept, use the prompt in the table as it is. Item 1 only changes the cron (JST to UTC). Show the finished prompt in the plan in 2.
    If 3 registered any URL, also ask when to run URL取り込み. It runs as its own task, less often than メール取り込み, because those pages change less often than mail. Propose the default from the table (weekdays at 9:00 and 13:00, minute 0, so the マッチング作成 at minute 30 picks up what it registered), with the choices 「平日 9:00・13:00（既定）」「平日 9:00 だけ」「営業時間の毎時」, other fixed times in the free answer. Keep the minute at 0. It must run at least once every business day: a URL listing that gets no new snapshot for the 募集終了の整理's business days (3 by default) is closed by 募集終了の整理. Create this task only when at least one 会社スキル has a `## URL取り込み` section. If the customer adds a URL later, come back and add this task.
+   If 3b found that partners send listings on 公式LINE, also create LINE取り込み. Propose the default from the table (weekdays 9〜19時 at minute 15, between メール取り込み and マッチング作成, so the マッチング作成 at minute 30 picks up what it registered), with the choices 「平日 9〜19時の毎時15分（既定）」「メール取り込みと同じ時刻」「今はしない」. Each run starts where the previous run started, so nothing is missed overnight. It needs only the flow-ses connector, no network setting. Create this task only when 3b found LINE is used.
    Then ask about スキル辞書の整理 in one message and one question: say that mail and URL import only add a new skill name to the スキル辞書 when nothing fits, and that this task then folds names of the same thing (例: `VSCode` と `VS Code`) into one skill as aliases and sets 上位スキル (例: `PostgreSQL` → `SQL`), for the skills added since its last run, so matching can also find related skills. Choices: 「平日 20:00（既定、その日の取り込みのあと）」「週1回 金曜 20:00」「使わない」, another time in the free answer. 「使わない」 means no such task: new skills then stay without aliases or 上位スキル until someone sets them on the スキル辞書 screen.
    Then ask which model the tasks run on, with the question tool (AskUserQuestion, as in Questions), one question for every task: 「Sonnet（既定・おすすめ）」「Haiku」 (no 「タスクごとに選ぶ」 choice). End the question with 「タスクごとに変えるときや、ほかのモデルにするときは、下の「その他」に書いてください。」. Say in plain words that Sonnet reads mail, URL listings, and skill sheets more carefully (fewer missed skills and conditions, better matching reasons) but costs about five times as much as Haiku in API prices (say it as 「API料金換算で約5倍」: the ratio is in API prices, and the share of a subscription plan's usage limits is a different number), and that Haiku costs the least and suits a small plan or a customer who wants to save usage. When the free answer names a model per task, use it for those tasks and the chosen or default model for the rest; do not ask again per task. 募集終了の整理 always runs on Haiku and is not asked: it only lists records and their sources and reads no mail or URL bodies. Ask the model only for the other tasks. Show the model of each task in the plan in 2.
 2. Before creating, list the existing scheduled tasks if the session can. Do not create a duplicate of a task with the same purpose. Show the plan and get one OK (「この内容で作成する」「今はしない」).

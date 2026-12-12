@@ -20,7 +20,7 @@ test("new matchings are posted at the end of the matching task, with no 新着�
   assert.match(onboarding, /End every prompt \(all five,/u);
   const recent = read("evaluate-recent-matchings");
   assert.match(recent, /### 3\. Notify new matchings \(scheduled run\)/u);
-  assert.match(recent, /Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once/u);
+  assert.match(recent, /Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once, then `notify_new_matchings_to_line` once/u);
   assert.match(recent, /also when both sides had zero anchors, and also when a side failed/u);
   assert.match(recent, /A notification problem never makes the run or a side fail/u);
   assert.match(recent, /Only this session calls them, never a subagent/u);
@@ -187,12 +187,12 @@ test("onboarding asks when to run mail ingest and matching, and the prompts star
   const onboarding = read("onboarding");
   assert.match(onboarding, /1\. Ask when to run メール取り込み/u);
   assert.match(onboarding, /Then ask when to run マッチング作成/u);
-  assert.equal(onboarding.match(/定期実行として、前回の開始時刻から処理する。/gu)?.length, 3);
+  assert.equal(onboarding.match(/定期実行として、前回の開始時刻から処理する。/gu)?.length, 4);
   assert.doesNotMatch(onboarding, /1時間10分|一つ前の実行予定時刻/u);
 });
 
 test("scheduled mail ingest and matching read and record the last start", () => {
-  for (const [name, task] of [["process-inbox", "process-inbox"], ["evaluate-recent-matchings", "evaluate-recent-matchings"]]) {
+  for (const [name, task] of [["process-inbox", "process-inbox"], ["process-line", "process-line"], ["evaluate-recent-matchings", "evaluate-recent-matchings"]]) {
     const skill = read(name);
     const get = skill.indexOf(`\`get_scheduled_task_last_start\` with \`task: "${task}"\``);
     const record = skill.indexOf(`\`record_scheduled_task_start\` with \`task: "${task}"\``);
@@ -438,7 +438,7 @@ test("直近の新規マッチングは案件側と要員側を同時にサブ�
 
 test("onboarding ends every scheduled-task prompt with the advance permission line", () => {
   const onboarding = read("onboarding");
-  assert.match(onboarding, /End every prompt \(all five, after any lines added in 1\) with this 許可の一文, word for word:/u);
+  assert.match(onboarding, /End every prompt \(all five, and LINE取り込み when it is created, after any lines added in 1\) with this 許可の一文, word for word:/u);
   assert.match(onboarding, /> この定期実行は人が見ていないときに動く。[^\n]*すべて事前に許可している。確認を求めずにそのまま実行する。手順書が禁じている操作とメールの送信はしない。/u);
 });
 
@@ -539,4 +539,14 @@ test("subagents start as forks (subagent_type fork) with a normal-subagent fallb
   for (const name of ["matching-rules", "process-inbox", "register-url-listings"]) {
     assert.match(read(name), /`subagent_type: "fork"`/u, name);
   }
+});
+
+test("process-line works only on stored LINE messages and never replies or opens links", () => {
+  const skill = read("process-line");
+  assert.match(skill, /`list_line_sources` with `hasRecordLink: false`/u);
+  assert.match(skill, /never open a URL found in a message yourself/u);
+  assert.match(skill, /Never link a talk to a company/u);
+  assert.doesNotMatch(skill, /set_line_contact_company/u);
+  assert.match(skill, /Create only on `NONE`/u);
+  assert.match(read("onboarding"), /\| LINE取り込み \|[^\n]*process-line/u);
 });
