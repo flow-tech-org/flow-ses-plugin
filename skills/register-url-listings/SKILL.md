@@ -111,7 +111,7 @@ Per URL: 会社名, the URL, tabs or pages read, and per listing the seat URL, t
 
 ## Guardrails
 
-- Read only the URLs the 会社スキル name, and the listing pages they link to. Never sign in, never enter a password, never solve or get around a robot check, and do not use the Google Drive API.
+- Read only the URLs the 会社スキル name, and the listing pages they link to. Never sign in, never enter a password, never solve or get around a robot check.
 - Create only on `NONE`. Do not close, unlink, delete URL sources, or reopen 募集終了 records here.
 - A layout change is reported, not guessed. The customer fixes the 会社スキル (ask for 会社スキルの見直し).
 - Never send mail or create drafts.

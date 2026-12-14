@@ -56,7 +56,7 @@ Pass the canonical names as `skills` inside `projectCondition` / `candidateCondi
 
 A 要員's skill sheet is a FILE on that record, never on a 案件.
 
-- A sheet URL in the profile: after the 概要 is saved, call `add_candidate_attachment` (`sourceUrl`). The server downloads it (Google Docs / Sheets / Drive by their public export or download URL, no Drive API, no user Google connection) and stores the FILE. Do not download the URL yourself. When the 原文 has the URL on its own line, end that 要員's `coreRanges` at the URL line, not at its heading.
+- A sheet URL in the profile: after the 概要 is saved, call `add_candidate_attachment` (`sourceUrl`). The server downloads it (Google Docs / Sheets / Drive by their public export or download URL) and stores the FILE. Do not download the URL yourself. When the 原文 has the URL on its own line, end that 要員's `coreRanges` at the URL line, not at its heading.
 - One spreadsheet with one tab per person: that person's tab URL is the sheet URL.
 - A page that cannot be downloaded (failed public fetch, SharePoint page, sign-in wall): report `スキルシート未確認`. Do not invent a FILE, and do not ask the user to connect Google. A sheet that could not be opened is not by itself `reviewRequired`, unless the 会社スキル says so.
 - Same bytes already on the record: do not add again (the tool is idempotent). A changed filename: delete the older sheet FILE, then add the current URL. Do not delete a sheet FILE because the latest source has none.
