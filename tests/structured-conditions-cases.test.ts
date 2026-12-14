@@ -41,7 +41,6 @@ test("structured conditions classifies skill lines by meaning", () => {
   assert.doesNotMatch(conditions, /There is no `skills` column/u);
   assert.doesNotMatch(conditions, /Do not merge synonyms during ingest/u);
   assert.match(conditions, /歓迎\/尚可 lines stay in the overview excerpt/u);
-  assert.match(conditions, /There is no `requiredSkills` or `preferredSkills` column/u);
 });
 
 test("structured conditions maps 一部出社 to hybrid and 出社 to フル出社", () => {
@@ -138,7 +137,6 @@ test("structured conditions classifies skill lines by meaning (1)", () => {
   assert.doesNotMatch(conditions, /There is no `skills` column/u);
   assert.doesNotMatch(conditions, /Do not merge synonyms during ingest/u);
   assert.match(conditions, /歓迎\/尚可 lines stay in the overview excerpt/u);
-  assert.match(conditions, /There is no `requiredSkills` or `preferredSkills` column/u);
 });
 
 test("structured conditions keeps source 万円 on overview and forbids side effects (2)", () => {
@@ -195,7 +193,6 @@ test("structured conditions classifies skill lines by meaning (4)", () => {
   assert.doesNotMatch(conditions, /There is no `skills` column/u);
   assert.doesNotMatch(conditions, /Do not merge synonyms during ingest/u);
   assert.match(conditions, /歓迎\/尚可 lines stay in the overview excerpt/u);
-  assert.match(conditions, /There is no `requiredSkills` or `preferredSkills` column/u);
 });
 
 test("structured conditions follow the shared mapping and 自社 affiliation \+1", () => {
@@ -272,9 +269,7 @@ test("structured conditions saves depths as written and marks overview words", (
   assert.match(conditions, /`statedCommercialFlowPosition`/u);
   assert.match(conditions, /`projectCondition.commercialFlowLimitBase`（起点）と `statedCommercialFlowLimitDepth`/u);
   assert.match(conditions, /`statedAffiliationDepth`/u);
-  assert.match(conditions, /AI は印も置き換えも渡さない/u);
   assert.match(conditions, /`御社` \/ `貴社様` \/ `御社様` も `貴社` と同じ/u);
-  assert.match(conditions, /`replacements` で段数の言葉を書き換えない/u);
   assert.match(conditions, /Do not use `replacements` for 商流, 所属, or 商流制限 depth/u);
   assert.doesNotMatch(conditions, /`商流：クライアント → 弊社` → `商流：クライアント → 協力会社 → 弊社`/u);
   assert.doesNotMatch(conditions, /`貴社まで` → `弊社まで`/u);

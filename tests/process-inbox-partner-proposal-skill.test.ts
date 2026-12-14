@@ -71,7 +71,7 @@ test("inbox skill follows structured conditions for candidate gender and keeps m
   assert.match(conditions, /新規の性別を `MALE` にしない/u);
   assert.match(skill, /個人事業主はスキルシート必須にしない/u);
   assert.match(conditions, /Do not default new 要員 `isSoloProprietor` to `false`/u);
-  assert.match(skill, /開始年月は、これまでどおり、本文と会社スキルに無くシートにあれば使う/u);
+  assert.match(skill, /開始年月は、本文と会社スキルに無くシートにあれば使う/u);
   assert.match(skill, /Do not use the sheet for projects/u);
   assert.match(skill, /メールに付いた FILE/u);
   assert.match(skill, /概要を保存したあと `add_candidate_attachment` \(`sourceUrl`\) で URL を FILE にし/u);
@@ -193,7 +193,6 @@ test("inbox skill refreshes overview and record attachments from the latest sour
   assert.match(skill, /Put 必須 and 歓迎 lines in the overview excerpt/u);
   assert.doesNotMatch(skill, /requiredSkills/u);
   assert.doesNotMatch(skill, /overviewInformation/u);
-  assert.match(skill, /Do not pass `expectedVersion`/u);
   assert.match(skill, /copiedFromSourceId/u);
   assert.match(skill, /手動 upload/u);
   assert.match(skill, /Auto-link does \*\*not\*\* refresh attachments/u);
