@@ -24,7 +24,6 @@ test("structured conditions keeps source 万円 on overview and forbids side eff
   assert.match(conditions, /`即日以外の開始日` は即日ではない/u);
   assert.match(conditions, /開始の記載自体が無いときも、保存前に Asia\/Tokyo の現在の年月/u);
   assert.doesNotMatch(conditions, /保存エラー/u);
-  assert.match(conditions, /`immediateStart` は無い/u);
   assert.match(conditions, /両方にレンジがあるときだけ交差を見る/u);
   assert.match(conditions, /`初日出社` \/ `初日のみ` \/ `顔合わせ出社` はオンボーディングであり勤務形態ではない/u);
   assert.match(conditions, /`初日出社OK` \/ `初日出社可` を `出社可` と読まない/u);
@@ -118,10 +117,7 @@ test("structured conditions includes 週1–4 when full remote and on-site are b
 });
 
 test("structured conditions registers partner candidate affiliation from 自社 viewpoint", () => {
-  assert.match(conditions, /自社目線の `affiliationDepth` はサーバーが計算する/u);
-  assert.match(conditions, /協力会社の要員でも \*\*\+1 しない\*\*/u);
   assert.match(conditions, /`弊社` \/ `自社` \/ `弊社正社員` \/ `弊社所属` → 0/u);
-  assert.match(conditions, /\*\*\+1 しない\*\*/u);
   assert.match(conditions, /`弊社N社下社員まで` \/ `弊社一社先` → LISTER N/u);
   assert.match(conditions, /Do not apply 所属 to 商流制限/u);
   assert.match(conditions, /は掲載会社の立場であり制限段数ではない/u);
@@ -273,7 +269,6 @@ test("ingests only create skills; grouping and 上位スキル are the スキル
 test("structured conditions saves depths as written and marks overview words", () => {
   assert.match(conditions, /`エンド → 弊社` と `クライアント → 弊社` は 1/u);
   assert.match(conditions, /この矢印は表に含まれるので `-1` にしない/u);
-  assert.match(conditions, /協力会社の掲載でも \*\*\+1 しない\*\*/u);
   assert.match(conditions, /`statedCommercialFlowPosition`/u);
   assert.match(conditions, /`projectCondition.commercialFlowLimitBase`（起点）と `statedCommercialFlowLimitDepth`/u);
   assert.match(conditions, /`statedAffiliationDepth`/u);

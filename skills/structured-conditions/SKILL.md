@@ -125,7 +125,7 @@ Do not invent a 商流制限 line in the title here. Do not invent a dummy sente
 
 ## 出社頻度
 
-勤務形態の3区分は置かない。`onSiteDaysPerWeekMin` / `onSiteDaysPerWeekMax` が勤務の構造化条件。週0〜5。週0はフルリモート、週1–4は一部リモート、週5はフル出社。`一部出社` / `リモート併用` / 週1–4日出社は週1–4であり、週5にしない。これは出社日数が週1–4と書いてあるとき。要員の週数の無い `一部出社可` はこの週1–4だけにはしない。案件の週数の無い `一部リモート可` は週5を含む。案件も要員も下限と上限は両方必須で 0〜5。両方未記載は 0 と 5。案件は、上限だけ無いとき上限 5、下限だけ無いとき下限をその上限にする。要員は、下限だけ無いとき下限 0、上限だけ無いとき上限をその下限にする。すでに入っている側は上書きしない。範囲外は拒否する。Unstated 出社頻度 is 週0–5 for both projects and candidates. Values outside 0–5 are rejected.
+`onSiteDaysPerWeekMin` / `onSiteDaysPerWeekMax` が勤務の構造化条件。週0〜5。週0はフルリモート、週1–4は一部リモート、週5はフル出社。`一部出社` / `リモート併用` / 週1–4日出社は週1–4であり、週5にしない。これは出社日数が週1–4と書いてあるとき。要員の週数の無い `一部出社可` はこの週1–4だけにはしない。案件の週数の無い `一部リモート可` は週5を含む。案件も要員も下限と上限は両方必須で 0〜5。両方未記載は 0 と 5。案件は、上限だけ無いとき上限 5、下限だけ無いとき下限をその上限にする。要員は、下限だけ無いとき下限 0、上限だけ無いとき上限をその下限にする。すでに入っている側は上書きしない。範囲外は拒否する。Unstated 出社頻度 is 週0–5 for both projects and candidates. Values outside 0–5 are rejected.
 
 マッチングは、両方にレンジがあるときだけ交差を見る。片方が未記載なら不一致にしない。レンジが交差しなければ不一致。都道府県は、どちらかのレンジが週0を含むとき見ない。A missing 出社頻度 is not a mismatch.
 
@@ -147,7 +147,7 @@ Do not invent a 商流制限 line in the title here. Do not invent a dummy sente
 
 ## 商流の立場
 
-案件だけ。`projectCondition.statedCommercialFlowPosition` に、原文に書いてある掲載会社の立場を下の表の値のまま渡す。協力会社の掲載でも **+1 しない**。自社目線の `commercialFlowPosition` はサーバーが会社から計算して返す（協力会社の掲載なら +1）ので、渡さない。Pass `statedCommercialFlowPosition` with the table value as written. Do not add 1 for a 協力会社: the server computes `commercialFlowPosition`. Minimum -1, maximum 5 (5 = 五次請け以上; the server rejects 6 or more). `-1` is 不明 only. `0` is not used. Do not store エンド as `-1`. Unstated is `-1`（不明）. Do not leave it `null`. Omit the key to leave a stored value. Not 商流制限 and not 所属. Do not copy one into the other. 要員には渡さない。要員の商流は保存しない。
+案件だけ。`projectCondition.statedCommercialFlowPosition` に、原文に書いてある掲載会社の立場を下の表の値のまま渡す。Pass `statedCommercialFlowPosition` with the table value as written. Minimum -1, maximum 5 (5 = 五次請け以上; the server rejects 6 or more). `-1` is 不明 only. `0` is not used. Do not store エンド as `-1`. Unstated is `-1`（不明）. Do not leave it `null`. Omit the key to leave a stored value. Not 商流制限 and not 所属. Do not copy one into the other. 要員には渡さない。要員の商流は保存しない。
 
 - エンド / エンド直 / 元請 / 一次請け → 1
 - 二次請け / 元請直 → 2
@@ -173,7 +173,7 @@ Do not invent a 商流制限 line in the title here. Do not invent a dummy sente
 
 ## 所属
 
-要員の `candidateCondition.statedAffiliationDepth`。原文の段数のまま渡す（`弊社` / `自社` / `弊社正社員` / `弊社所属` → 0、`N社先` / `N社下` → N。N が 6 以上でも 5（5社先以上）を渡す。6 以上の値は拒否される）。協力会社の要員でも **+1 しない**。自社目線の `affiliationDepth` はサーバーが計算する（協力会社の要員なら +1、自社の要員はそのまま）。所属が未記載なら `-1`（不明）。`null` にはしない。`-1` は弊社ではない。Pass `statedAffiliationDepth` as written; do not add 1. Do not apply 所属 to 商流制限. Matching does not pass `-1` as `commercialFlowMaxDepth` or as the `affiliationDepth` filter. `0` is still 弊社直所属 and is passed.
+要員の `candidateCondition.statedAffiliationDepth`。原文の段数のまま渡す（`弊社` / `自社` / `弊社正社員` / `弊社所属` → 0、`N社先` / `N社下` → N。N が 6 以上でも 5（5社先以上）を渡す。6 以上の値は拒否される）。所属が未記載なら `-1`（不明）。`null` にはしない。`-1` は弊社ではない。Pass `statedAffiliationDepth` as written. Do not apply 所属 to 商流制限. Matching does not pass `-1` as `commercialFlowMaxDepth` or as the `affiliationDepth` filter. `0` is still 弊社直所属 and is passed.
 
 ## 概要の段数の言葉
 
@@ -183,9 +183,9 @@ Do not invent a 商流制限 line in the title here. Do not invent a dummy sente
 
 都道府県 1件: JIS 2桁 `prefectureCode`（東京=`13`）。全国・またぎはメモであり、1件のコードにしない。A station name still implies its prefecture; keep the station line in the overview.
 
-開始: `startYearMonth` (`YYYY-MM`) のみ。`immediateStart` は無い。
+開始: `startYearMonth` (`YYYY-MM`)。
 
-- `即日` / `即日のみ` / `即日開始` で開始年月が無いときは、保存前に Asia/Tokyo の現在の年月（`YYYY-MM`）を `startYearMonth` に書く。即日フラグは保存しない。サーバーは null からその月を作らない。
+- `即日` / `即日のみ` / `即日開始` で開始年月が無いときは、保存前に Asia/Tokyo の現在の年月（`YYYY-MM`）を `startYearMonth` に書く。サーバーは null からその月を作らない。
 - `随時` で開始年月が無いときも、即日と同じ月の入れ方で、保存前に Asia/Tokyo の現在の年月（`YYYY-MM`）を `startYearMonth` に書く。随時は即日という語にはしない。
 - 年月が書いてあればその月のまま。同じ文に `即日` や `随時` があっても上書きしない。
 - `即日以外の開始日` は即日ではない。

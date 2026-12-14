@@ -65,7 +65,7 @@ The matching skill's Preflight is:
 1. Confirm the flow-ses connector tools are callable. If auth is required, surface the connection URL and stop.
 2. Resolve the target organization from the MCP session. Do not invent an `organizationId`.
 3. Default scope is every 募集中 anchor against every 募集中 partner. Do **not** limit that default to the last 3 business days. Honor a user-specified date or date range as a further record `updatedAt` window. Do not invent a 3-business-day window when the user did not ask for dates.
-4. Call `get_matching_instructions` once and keep all three texts for the whole run. Follow them as 自社の指示 above says. If the tool does not exist (an older Flow SES), go on with the matching skill's rules.
+4. Call `get_matching_instructions` once and keep all three texts for the whole run. Follow them as 自社の指示 above says.
 
 ## 1. The processed set
 

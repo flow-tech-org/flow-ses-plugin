@@ -320,10 +320,7 @@ test("inbox skill rewrites 商流 lines in the overview to the structured depth"
 });
 
 test("inbox skill registers partner candidate affiliation from 自社 viewpoint", () => {
-  assert.match(conditions, /自社目線の `affiliationDepth` はサーバーが計算する/u);
-  assert.match(conditions, /協力会社の要員でも \*\*\+1 しない\*\*/u);
   assert.match(conditions, /`弊社` \/ `自社` \/ `弊社正社員` \/ `弊社所属` → 0/u);
-  assert.match(conditions, /\*\*\+1 しない\*\*/u);
   assert.match(conditions, /`弊社N社下社員まで` \/ `弊社一社先` → LISTER N/u);
   assert.match(conditions, /Do not apply 所属 to 商流制限/u);
   assert.match(conditions, /は掲載会社の立場であり制限段数ではない/u);
@@ -340,7 +337,6 @@ test("inbox skill registers partner candidate affiliation from 自社 viewpoint"
   assert.match(skill, /Do not require an email/u);
   assert.match(skill, /Pass `statedAffiliationDepth: 0` as written \(弊社\)/u);
   assert.match(skill, /Keep 「弊社」 in the overview as written/u);
-  assert.match(skill, /Do not add 1 yourself/u);
   assert.match(skill, /Use `create_candidate` with the mail `sourceId` so the sender company/u);
   assert.match(skill, /Do not call `create_candidate` without `sourceId` for a 協力会社「弊社」/u);
   assert.doesNotMatch(skill, /with `ownCompany: true`/u);

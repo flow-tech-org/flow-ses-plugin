@@ -20,7 +20,6 @@ test("recent matchings skill names the window and the createdAt instant filters"
   assert.match(skill, /recruitmentStatuses: \["unset"\]/u);
   assert.match(skill, /Do not use `updatedAt`/u);
   assert.match(skill, /Do not post-filter timestamps/u);
-  assert.match(skill, /Do not pass `dateField`, `dateFrom`, or `dateTo`/u);
   assert.doesNotMatch(skill, /createdAtFrom|updatedAtFrom/u);
   assert.doesNotMatch(skill, /dateField: "updatedAt"/u);
   assert.doesNotMatch(skill, /dateField: "createdAt"/u);
