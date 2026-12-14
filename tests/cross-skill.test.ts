@@ -20,10 +20,10 @@ test("new matchings are posted at the end of the matching task, with no 新着�
   assert.match(onboarding, /End every prompt \(all five,/u);
   const recent = read("evaluate-recent-matchings");
   assert.match(recent, /### 3\. Notify new matchings \(scheduled run\)/u);
-  assert.match(recent, /Call `notify_new_matchings_to_teams` once and `notify_new_matchings_to_slack` once, then `notify_new_matchings_to_line` once/u);
+  assert.match(recent, /Call `notify_new_matchings` once without `channels`, so every configured channel \(Teams \/ Slack \/ LINE\) is sent/u);
   assert.match(recent, /also when both sides had zero anchors, and also when a side failed/u);
   assert.match(recent, /A notification problem never makes the run or a side fail/u);
-  assert.match(recent, /Only this session calls them, never a subagent/u);
+  assert.match(recent, /Only this session calls it, never a subagent/u);
 });
 
 test("onboarding continues in the same session after the connector is connected", () => {
