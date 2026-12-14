@@ -553,3 +553,15 @@ test("process-line works only on stored LINE messages and never replies or opens
   assert.match(skill, /Create only on `NONE`/u);
   assert.match(read("onboarding"), /\| LINE取り込み \|[^\n]*process-line/u);
 });
+
+test("onboarding lets a customer who uses no mail skip every mail step", () => {
+  const onboarding = read("onboarding");
+  const rule = onboarding.slice(onboarding.indexOf("- メールを使わないとき:"), onboarding.indexOf("- The organization-wide steps"));
+  assert.match(rule, /`mailbox` \(メールの接続と同意\) and `ingest_folders` are optional steps/u);
+  assert.match(rule, /required again only while its `state` is `attention`/u);
+  assert.match(rule, /do not offer 「連絡先から取得する」/u);
+  assert.match(rule, /skip 1\.5 to 1\.7/u);
+  assert.match(rule, /2 \(会社スキル from mail\): skip it without asking/u);
+  assert.match(rule, /6: do not create メール取り込み/u);
+  assert.match(rule, /「メールの設定」/u);
+});
