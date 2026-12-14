@@ -172,8 +172,9 @@ test("inbox skill refreshes overview and record attachments from the latest sour
   assert.doesNotMatch(skill, /calling user's Drive connection/u);
   assert.doesNotMatch(skill, /tell the user to reauthenticate/u);
   assert.doesNotMatch(skill, /ユーザー設定の Google接続/u);
-  assert.match(skill, /Do not copy that URL into 原文/u);
-  assert.match(skill, /Do not append `\[スキルシート\]\(url\)` to the overview/u);
+  assert.match(skill, /keep it in the overview by ending `coreRanges` at the URL line/u);
+  assert.doesNotMatch(skill, /Do not append `\[スキルシート\]\(url\)` to the overview/u);
+  assert.doesNotMatch(skill, /substitute URL/u);
   assert.doesNotMatch(skill, /append them to the overview as markdown links/u);
   assert.doesNotMatch(skill, /append each URL to that record's overview as a markdown link/u);
   assert.match(skill, /Do not copy Outlook reference-only attachments/u);
