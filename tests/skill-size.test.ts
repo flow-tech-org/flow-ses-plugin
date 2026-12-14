@@ -13,10 +13,10 @@ import { SKILL_NAMES } from "./skill-rules.ts";
 // バイト数の上限（UTF-8）。
 export const SKILL_BYTE_BUDGET: Record<string, number> = {
   "close-stale-source-listings": 20_500,
-  "evaluate-candidate-matchings": 17_000,
-  "evaluate-project-matchings": 16_500,
-  "evaluate-recent-matchings": 12_500,
-  "matching-rules": 46_000,
+  "evaluate-candidate-matchings": 12_000,
+  "evaluate-project-matchings": 11_500,
+  "evaluate-recent-matchings": 8_000,
+  "matching-rules": 37_000,
   onboarding: 97_500,
   "process-inbox": 27_500,
   "process-line": 11_500,
@@ -27,10 +27,22 @@ export const SKILL_BYTE_BUDGET: Record<string, number> = {
   "structured-conditions": 22_500,
 };
 
-const TOTAL_BYTE_BUDGET = 315_000;
+const TOTAL_BYTE_BUDGET = 294_000;
 
 function skillBytes(name: string) {
   return statSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url)).size;
+}
+
+// SKILL.md の外に出した、必要なときだけ読むファイル。
+const EXTRA_FILE_BYTE_BUDGET: Record<string, number> = {
+  "matching-rules/anchors.md": 4_000,
+};
+
+for (const [file, budget] of Object.entries(EXTRA_FILE_BYTE_BUDGET)) {
+  test(`${file}: stays within its size budget`, () => {
+    const bytes = statSync(new URL(`../skills/${file}`, import.meta.url)).size;
+    assert.ok(bytes <= budget, `${file} is ${bytes} bytes, budget ${budget}`);
+  });
 }
 
 test("every skill has a size budget", () => {

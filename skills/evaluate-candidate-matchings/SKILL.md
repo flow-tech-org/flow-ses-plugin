@@ -11,42 +11,21 @@ description: >-
 
 # Evaluate record-to-record matchings
 
-## Scope summary
+Candidate-side: anchors are 要員 (CANDIDATE) only, one at a time; partners are 募集中 案件 found with `list_projects`. Project-side is `flow-ses:evaluate-project-matchings`. The goal is to record clear cross-company fits as MATCHING records.
 
-Candidate-side: anchors are 要員 (CANDIDATE) only, one at a time; partners are 募集中 案件 found with `list_projects`. Project-side is `flow-ses:evaluate-project-matchings`. The rules shared by both sides (skill names, 単価, reading, ◯/△/✕, reason, result) are in `flow-ses:matching-rules`.
-
-Operate on the authenticated organization's PROJECT/CANDIDATE ledger through the flow-ses connector. Goal: record clear cross-company project↔candidate fits as MATCHING records. Candidate-side. Anchors are **CANDIDATE only**. Take **one candidate at a time**. Do not start from PROJECT. Project-side evaluation is `flow-ses:evaluate-project-matchings`. Search projects with `list_projects` using the partner-pool ids and only the structured `projectCondition` fields that candidate states, then call `get_project` / `get_candidate`, read the overviews, and when the candidate has a FILE read it with `get_candidate_attachment_download_link` and `flow-ses:read-office-attachments`. Do **not** create from titles alone. Do **not** call `get_mail_source` / `get_url_source` / `get_source_attachment_download_link` for mail bodies or skill sheets. Do not register, update, or delete PROJECT/CANDIDATE. Do not create mail drafts or send mail.
-
-## Scope
-
-- In scope: `list_candidates` to collect candidate anchors and `list_projects` to collect the partner project pool, then one candidate at a time with `recruitmentStatuses: ["unset"]` (partner `ids`, chunks of at most 200, only when partner ids were specified) plus only the stated `projectCondition` filters, `excludeMatchedCandidateId`, `get_project` / `get_candidate`, `get_candidate_attachment_download_link`, `flow-ses:read-office-attachments`, and `create_matching`. Pass `updatedAfter` / `updatedBefore` only when the user specifies a date window. Optional `list_matchings` / `get_matching` only when diagnosing a slipped pair. Google Spreadsheet / Docs / SharePoint URLs in the overview stay browser-opened. Do **not** call `list_mail_sources` for partner-pool discovery. Do not call `excludeMatchedProjectId` from this skill.
-- Out of scope, what the list tools do not accept, where registration lives, untrusted text, and `ownCompany`: `flow-ses:matching-rules` 「Shared scope」.
-
-## Preflight
-
-Follow `flow-ses:matching-rules` (if the plugin is not loaded, read https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md) 「Preflight」.
-
-## 自社の指示 (company matching instructions)
-
-Apply the three texts from Preflight 4 (`get_matching_instructions`). Read and follow `flow-ses:matching-rules` (if the plugin is not loaded, read https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md) 「自社の指示」 for how the three instructions change this skill. Here, 絞り込み方 changes the `list_projects` filters (`projectCondition`) in step 2.
-
-- **派遣契約必須 (only when 絞り込み方 says so):** by default, 派遣契約必須 projects are matched like any other: do not pass `dispatchContractRequired` and do not skip them. When 絞り込み方 says not to match 派遣契約必須 projects, pass `projectCondition.dispatchContractRequired: ["unset"]` on `list_projects` (未設定 stays) and skip a project whose `get_project` still shows `true` as `派遣契約必須`. Do not recover 必須 from the overview.
+This skill is only the candidate-side search (step 2). Everything else is in `flow-ses:matching-rules`, which you read in full before the first search: its scope, 「自社の指示」, 「One fork per anchor」, the shared search rules, step 3 (reading and judging), step 4 (create or skip, `reason`), and the Result. If the plugin is not loaded, read it from https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md with one `curl` (not a web fetch, which returns a summary).
 
 ## Workflow
 
-### 1. Build the processed matching set (required)
+### 1. Anchors and instructions
 
-**Default (neither project ids nor candidate ids):** anchors are all 募集中 candidates. Partner projects are all 募集中 projects. Do **not** invent a narrower “today’s crawl” set. This pool is **independent** of any narrower distribution/attachment target set.
+- **Default (neither project ids nor candidate ids):** anchors are all 募集中 candidates, and partners are all 募集中 projects (`recruitmentStatuses: ["unset"]`). When `flow-ses:evaluate-recent-matchings` or the user gave the anchor ids, those are the anchors.
+- Only when the user gave partner ids, a date window (`updatedAfter` / `updatedBefore`), or asked to rematch a register / inbox run, first read `anchors.md` next to `flow-ses:matching-rules` (https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/anchors.md).
+- Call `get_matching_instructions` once per run (the session that starts the forks calls it; a fork does not) and apply the three texts as `flow-ses:matching-rules` 「自社の指示」 says. Here, 絞り込み方 changes the `list_projects` filters (`projectCondition`) in step 2.
+- **派遣契約必須 (only when 絞り込み方 says so):** by default, 派遣契約必須 projects are matched like any other: do not pass `dispatchContractRequired` and do not skip them. When 絞り込み方 says not to match 派遣契約必須 projects, pass `projectCondition.dispatchContractRequired: ["unset"]` on `list_projects` (未設定 stays) and skip a project whose `get_project` still shows `true` as `派遣契約必須`. Do not recover 必須 from the overview.
+- Run each anchor in its own fork as `flow-ses:matching-rules` 「One fork per anchor」 says. Steps 2 to 4 are what one fork does for its anchor.
 
-Everything else about the set (one side or both specified, a date window, ids from a prior run, 募集終了, an empty anchor set) follows `flow-ses:matching-rules` 「1. The processed set」.
-
-### 2. Search one processed record at a time
-
-Run each candidate anchor in its own subagent as `flow-ses:matching-rules` 「One subagent per anchor」 says (if the plugin is not loaded, read https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md). Steps 2 to 4 below are what one subagent does for its anchor; with one anchor or no subagent tool, this session does them one anchor at a time.
-
-The processed record is a CANDIDATE. Walk anchors one candidate at a time. Do not start from PROJECT. Do **not** call `list_candidates` to find counterparts.
-
-Keep the anchors as an ID list and finish one before the next, as `flow-ses:matching-rules` 「2. Search: shared rules」 says.
+### 2. Search partners for one anchor
 
 **Structured search (required before content reads):** `get_candidate` the anchor if you do not already have its condition. Skip it when `recruitmentStatus` is `CLOSED` (募集終了). Call `list_projects` with `recruitmentStatuses: ["unset"]`. Add `ids` = the specified PROJECT ids (max 200 per call) only when project ids were specified. Add only `projectCondition` fields that this candidate actually states. Omit null and omitted fields. Unstated fields are not filters. Pass the 単価 filter as described below. Do not filter by `commercialFlowPosition`.
 
@@ -85,31 +64,14 @@ Map a stated candidate value onto `projectCondition`:
 - 都道府県: if this candidate has no `prefectureCode`, do not pass `prefectureCodes`. If it has one, pass the codes of this prefecture's エリア (地方) plus `unset`. The default is the same エリア only; do not add 隣接エリア unless 絞り込み方 says so, and pass `includeFullRemoteRegardlessOfPrefecture: true`, even when this candidate's on-site range includes 0. The エリア, the 隣接エリア pairs, and the codes for each are in `flow-ses:matching-rules` 「都道府県のエリア」. `includeFullRemoteRegardlessOfPrefecture` true makes the where (prefecture in those codes OR prefecture unset OR the stored on-site range includes 0) AND the candidate on-site overlap when `onSiteDaysPerWeekMin` / `onSiteDaysPerWeekMax` are also passed. A 週5–5 project outside those codes still drops. A project whose range includes 週0 stays even in another prefecture. Do not drop the candidate's on-site overlap. Omit the flag to keep exact codes OR unset only.
 - 開始月: the rule is 要員の開始月 ≤ the later of the project's start month and the current Asia/Tokyo month (a 募集中 project whose month has passed, such as 即日 saved last month, still needs someone now). When this candidate's start month is the current month or earlier, every project passes: pass no start filter. When it is later, pass only `startYearMonthFrom` set to the candidate's month; never `startYearMonthTo`. In December 2026, candidate `2026-12` → no filter; candidate `2027-01` → `startYearMonthFrom: "2027-01"`. A missing stored start is not a search value.
 - 稼働率: follow `flow-ses:matching-rules` 「2. Search: shared rules」.
-- 商流: stored `commercialFlowMaxDepth` is null, -1 (提案不可), or 0–4. null is なし (no restriction) and must stay in the result. 0 is 弊社まで. 1–4 are N社先まで. 協力会社の「弊社」is `affiliationDepth` 1, not `ownCompany`. `ownCompany` is 自社 直所属 only. Do not treat `affiliationDepth` 0 as `ownCompany`. A project whose `commercialFlowMaxDepth` is `-1` (提案不可: a 協力会社's 弊社まで) never fits any candidate: the list filter below keeps it when no depth filter is passed, so drop it after `get_project` and do not create a matching. When `affiliationDepth` is null or `-1`, do not filter 商流. Do not pass `-1`. When it is `0`, omit the filter (every depth and なし fits). When it is 1–4, pass `commercialFlowMaxDepths` as that depth through 4 plus `"unset"` (`2` → `[2, 3, 4, "unset"]`) so `commercialFlowMaxDepth` >= that depth and null stay. When it is 5 or more, pass `commercialFlowMaxDepths: ["unset"]` only. When matching, use structured `commercialFlowMaxDepth` when set. Do not read 商流制限 from the overview. Structured null is なし and is not a mismatch. Do not read max depth from position/preference labels (`エンド` / `元請直` / `一次請け` / `二次請け` / `三次請け` / `元請` / `貴社社員を優先`). `commercialFlowPosition` is the stored integer (不明 = -1, エンド = 1) and is not a hard mismatch. Do not pass it and do not compare it.
-- 勤務: pass `onSiteDaysPerWeekMin` and `onSiteDaysPerWeekMax`. Overlap is both comparisons: project max >= candidate min AND project min <= candidate max. When the anchor range is 0 and 5, omit the filter. 週0はフルリモート、週1–4は一部リモート、週5はフル出社. Do not re-check 出社頻度 from the overview after this filter. Pass the エリア codes plus `unset` and `includeFullRemoteRegardlessOfPrefecture: true` when the candidate has a prefecture, even if that candidate's on-site range includes 0.
+- 商流: a project's stored `commercialFlowMaxDepth` is null (なし, no restriction, and must stay in the result), -1 (提案不可), or 0–4 (0 is 弊社まで, 1–4 are N社先まで). A project whose `commercialFlowMaxDepth` is `-1` (提案不可: a 協力会社's 弊社まで) never fits any candidate: the list filter keeps it when no depth filter is passed, so drop it after `get_project` and do not create a matching. When the candidate's `affiliationDepth` is null or `-1`, do not filter 商流. When it is `0`, omit the filter (every depth and なし fits). When it is 1–4, pass `commercialFlowMaxDepths` as that depth through 4 plus `"unset"` (`2` → `[2, 3, 4, "unset"]`). When it is 5 or more, pass `commercialFlowMaxDepths: ["unset"]` only. Do not pass `-1`. Use the structured value only: do not read 商流制限 or a max depth from the overview or from position labels (`エンド` / `元請直` / `一次請け` / `貴社社員を優先`). `commercialFlowPosition` is the stored integer (不明 = -1, エンド = 1) and is not a hard mismatch.
+- 勤務: pass `onSiteDaysPerWeekMin` and `onSiteDaysPerWeekMax` (overlap: project max >= candidate min AND project min <= candidate max). When the anchor range is 0 and 5, omit the filter. 週0はフルリモート、週1–4は一部リモート、週5はフル出社. Do not re-check 出社頻度 from the overview after this filter.
 
 If the search is still too wide, and for what is decided after it (単価 once, 同社同士, an existing pair, a 募集終了 partner), follow `flow-ses:matching-rules` 「Choosing skill names」 and 「After the search」.
 
-### 3. Read overview and the skill sheet (required)
+### 3. Read and judge, 4. Create or skip, Result
 
-Read and follow `flow-ses:matching-rules` (if the plugin is not loaded, read https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md) 「3. Read overview and the skill sheet」.
-
-### 4. Create or skip
-
-Read and follow `flow-ses:matching-rules` (if the plugin is not loaded, read https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/matching-rules/SKILL.md) 「4. Create or skip」. On this side:
+Call `get_project` and `get_candidate` for each remaining pair, then follow `flow-ses:matching-rules` 「3. Read overview and the skill sheet」, 「4. Create or skip」 (`create_matching` only for a clear fit), and 「Result」. On this side:
 
 - **Widened hit (上位スキル fallback, required):** the reason names the project's skill that the candidate does not state (from `skillMatches`), names the candidate's own related skill, and asks the partner to confirm. 例（2行）: `案件のSpring MVCのご経験は記載がございませんが、Spring Bootのご経験がございます。` の次の行に `ご対応可能かご確認いただけますと幸いです。` Do not write a widened hit as a plain skill match.
-- candidate outside the anchor set (do not start from PROJECT, and do not evaluate leftover projects against each other)
-
-## Result
-
-Report as `flow-ses:matching-rules` 「Result」 says. On this side:
-
-- `matchingProcessed` is the candidate anchor ids finished in this run. `window` is `all-recruiting` unless a user-specified date window narrowed the pool.
-
-## Guardrails
-
-- Matching **anchors** are CANDIDATE only (default: all 募集中 candidates; or the candidates in a user-supplied / prior-run set). Do not start from PROJECT. Matching **partners** are 募集中 projects (or the specified project ids). A user-specified date window narrows further by record `updatedAt`. Do **not** use mail `receivedAt` / `sentAt`, URL source `updatedAt`, or record `createdAt` as the window. This pool is **independent** of any narrower distribution/attachment target set. Do **not** pair a candidate outside the anchor set. Partner-pool discovery uses `list_candidates` / `list_projects`. Pass `updatedAfter` / `updatedBefore` only when the user specified a date window — that is not a body read.
-- **One record at a time:** finish that record before the next, and choose skill names as `flow-ses:matching-rules` 「2. Search: shared rules」 and 「Choosing skill names」 say. If the search is too wide, add stated conditions and search again before reading sheets. Do not drop a non-skill filter already passed. Do **not** sample, cap, or omit pairs inside the record you started.
-- **Matching review:** search, `get_*`, the overviews, the sheet when needed, and create only a clear fit, as steps 2 to 4 say.
-- Every guardrail in `flow-ses:matching-rules` 「Guardrails」 also applies.
+- `matchingProcessed` is the candidate anchor ids finished in this run.
