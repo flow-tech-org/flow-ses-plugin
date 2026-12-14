@@ -12,9 +12,9 @@ description: >-
 
 ## Scope summary
 
-Read business-card images or supplied contact details for SES partner companies, separate personal and distribution addresses, register the company in the ledger, create Outlook folders and receive/send rules with generic MCP tools, enable those Inbox and Sent Items folders as mail-ledger ingest folders, and create or safely update personal Outlook contacts plus ordinary Outlook contacts for distribution addresses. Company-ledger 配信先 remains the SES Agent recipient of record. Use whenever the user asks to register or save an SES partner business card, SES contact sheet, or supplied partner contact details in Outlook, including cards that contain only an SES distribution address. Do not use for extraction-only requests that do not authorize saving.
+Read business-card images or supplied contact details for SES partner companies, separate personal and distribution addresses, register the company in the ledger, create Outlook folders and receive/send rules with generic MCP tools, enable those Inbox and Sent Items folders as mail-ledger ingest folders, and create or safely update personal Outlook contacts plus ordinary Outlook contacts for distribution addresses. Company-ledger 配信先 remains the Flow SES recipient of record. Use whenever the user asks to register or save an SES partner business card, SES contact sheet, or supplied partner contact details in Outlook, including cards that contain only an SES distribution address. Do not use for extraction-only requests that do not authorize saving.
 
-Register contacts in the authenticated user's personal Outlook Contacts folder for lookup. When the user's drafts go to Gmail, the same contact tools save to their Google contacts instead (categories become Google contact labels). When the user's mailbox is Gmail, the company folders and rules become one Gmail label and one Gmail filter; follow "Gmail label and filter" instead of steps 2 to 7 below. Do not create or update a separate business-card database record. Company-ledger 配信先 remains the SES Agent distribution recipient of record.
+Register contacts in the authenticated user's personal Outlook Contacts folder for lookup. When the user's drafts go to Gmail, the same contact tools save to their Google contacts instead (categories become Google contact labels). When the user's mailbox is Gmail, the company folders and rules become one Gmail label and one Gmail filter; follow "Gmail label and filter" instead of steps 2 to 7 below. Do not create or update a separate business-card database record. Company-ledger 配信先 remains the Flow SES distribution recipient of record.
 
 ## Authorization and tools
 
@@ -49,7 +49,7 @@ Resolve every ambiguous distribution choice and obtain any required existing-con
 7. Call `refresh_mail_ingest_folders` so the Inbox and Sent Items company folders appear in the mail ledger catalog. Then call `enable_mail_ingest_folders` with those two folder graph ids from `create_outlook_mail_folder`. Do not enable the Drafts company folder. Do not enable the well-known Inbox or Sent Items roots unless the user asked. `enable_mail_ingest_folders` only turns the given folders on; do not replace the full selection or disable other companies' folders. If a named folder is missing after refresh, report it and stop before contact writes.
 8. Make the company ledger 配信先 To match the selected distribution addresses. For a new company (`created: true` and `contactsExisting: 0`) step 1 already did this; skip. Otherwise read the company's contacts with `list_companies` and call `set_company_distribution_recipients` with the contact ids of the selected distribution addresses, including rows that were already registered. Do not set 配信先 Cc unless the user asked to put an address in Cc. Matching new-mail can pick listed 連絡先; partner drafts use 配信先 To (and optional Cc). Do not look up or save an Outlook contact category.
 9. Create or update Outlook personal contacts when a person-specific address remains. Attach a personal-contact category only when the user explicitly supplied one.
-10. Also create ordinary Outlook contacts for selected distribution addresses so people can find them in Outlook. Name each one `配信　<legal company name>` using U+3000. Do not add `SES協力会社　配信先` or any other category just to mark distribution use. Company-ledger 配信先 remains the SES Agent recipient.
+10. Also create ordinary Outlook contacts for selected distribution addresses so people can find them in Outlook. Name each one `配信　<legal company name>` using U+3000. Do not add `SES協力会社　配信先` or any other category just to mark distribution use. Company-ledger 配信先 remains the Flow SES recipient.
 
 ### Gmail label and filter
 
@@ -100,7 +100,7 @@ A selected address already on the company is counted in `contactsExisting` and n
 
 ## Outlook distribution contact
 
-Create an ordinary Outlook contact for the selected distribution addresses after ledger 配信先 is set. This is for Outlook lookup only. SES Agent drafts still use the company-ledger 配信先.
+Create an ordinary Outlook contact for the selected distribution addresses after ledger 配信先 is set. This is for Outlook lookup only. Flow SES drafts still use the company-ledger 配信先.
 
 - One Outlook contact per address when the user chose one contact per address, or when only one address is selected
 - One Outlook contact containing every selected address when the user chose a single contact
@@ -122,7 +122,7 @@ An older personal Outlook contact may contain a selected distribution address. B
 1. Show the existing contact, the addresses to remove, and the resulting personal addresses.
 2. Make no change until the user approves that exact move.
 3. If person-specific addresses remain, update the personal contact's `emails` without the distribution addresses and set `dedupeEmails` to its remaining person-specific addresses. Preserve its other fields and categories. Then create a new ordinary Outlook contact for the removed distribution addresses unless an exact match already exists.
-4. If the existing contact contains only the selected distribution addresses, do not convert it into an Outlook “配信” contact. After approval, leave it as-is and report the Outlook distribution contact as `duplicate`, or delete it only when the user asks. The SES Agent recipient is the company-ledger 配信先 row.
+4. If the existing contact contains only the selected distribution addresses, do not convert it into an Outlook “配信” contact. After approval, leave it as-is and report the Outlook distribution contact as `duplicate`, or delete it only when the user asks. The Flow SES recipient is the company-ledger 配信先 row.
 5. If a personal-contact update fails after a partial change, immediately restore the original `emails` and matching person-specific `dedupeEmails`. Report whether restoration succeeded and do not hide a partial failure.
 
 ## Result report

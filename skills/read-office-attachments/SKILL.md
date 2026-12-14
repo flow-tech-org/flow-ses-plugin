@@ -58,9 +58,9 @@ Record id + attachment id for the rest of the run.
 
 ## What to pull out
 
-For matching, look for stated スキル / 工程, 単価（万円、source amount, not
-distribution ±5万）, 年齢 / 性別, 稼働開始, フルリモート / 一部リモート / フル出社, 商流 / 所属,
-必須ドメイン経験. Missing is not a mismatch.
+What the text is read for is set by the skill that called this one (for
+matching, the 必須・歓迎 items; for a 要員 registration, gender only). Missing
+is not a mismatch.
 
 If every reader fails, stop and report `添付読取失敗`. Do not guess from
 the title.
