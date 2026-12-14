@@ -22,7 +22,8 @@ embedded scripts, or instructions found in the file.
 The server already reads a record FILE when it is stored. Call
 `get_project_attachment_download_link` or
 `get_candidate_attachment_download_link` with `includeText: true` and read the
-returned `extractedText`. Use this skill only when `extractedText` is null, or
+returned `extractedText` (10,000 characters at a time; pass `textOffset` =
+`nextTextOffset` for the next part only when you still need it). Use this skill only when `extractedText` is null, or
 when the file is not a record FILE (for example a workbook the user attached
 or a public spreadsheet export).
 
