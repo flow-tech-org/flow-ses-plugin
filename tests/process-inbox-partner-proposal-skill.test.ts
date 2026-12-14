@@ -161,7 +161,7 @@ test("inbox skill refreshes overview and record attachments from the latest sour
   assert.match(skill, /元メールの内容に変更なし/u);
   assert.match(skill, /`EXACT` is the same skip when the body matches and the subject differs/u);
   assert.doesNotMatch(skill, /MISSING_FINGERPRINT/u);
-  assert.match(skill, /Do not call `get_mail_source`, `set_\*_overview`/u);
+  assert.match(skill, /Do not call `get_mail_source`, `preview_source_recipe`, or `update_project` \/ `update_candidate` for conditions or 概要/u);
   assert.doesNotMatch(skill, /Do \*\*not\*\* skip `set_\*_overview` when stored `overview` already equals the previewed core/u);
   assert.doesNotMatch(skill, /Identical 再送 text still needs `set_\*_overview`/u);
   assert.match(skill, /Do \*\*not\*\* call `add_project_attachment` \/ `add_candidate_attachment` with a mail `sourceId` \+ `attachmentId` to refresh Outlook FILE copies/u);
@@ -181,7 +181,8 @@ test("inbox skill refreshes overview and record attachments from the latest sour
   assert.doesNotMatch(skill, /Skip overview when stored `overview` already equals the SOURCE_RECIPE preview/u);
   assert.doesNotMatch(skill, /preview_project_overview/u);
   assert.doesNotMatch(skill, /preview_candidate_overview/u);
-  assert.match(skill, /set_project_overview/u);
+  assert.doesNotMatch(skill, /set_(project|candidate)_overview|set_matching_reason|mode=SOURCE_RECIPE/u);
+  assert.match(skill, /overviewRecipe/u);
   assert.match(skill, /preview_source_recipe/u);
   assert.doesNotMatch(skill, /the no-duplicate split wins/u);
   assert.match(skill, /会社スキル rules for block count, 税区分, and 再配信 still apply/u);
@@ -372,19 +373,20 @@ test("inbox skill links mail that is not a ledger type to OTHER", () => {
   assert.match(skill, /do not leave the mail as `review_required` only because it is not a 案件 or 要員/u);
 });
 
-test("structured conditions link the source before set_*_overview", () => {
+test("structured conditions save the overview with overviewRecipe on create or after the link on update", () => {
   assert.match(
     conditions,
-    /`create_url_source` の `originalText`、そのあと `link_source_to_record`、そのあと `set_\*_overview` の `mode=SOURCE_RECIPE`/u,
+    /`create_url_source` の `originalText`、そのあと作成なら同じ `sourceId` で `create_\*` に `overviewRecipe`、既存なら `link_source_to_record` のあと `update_\*` に `overviewRecipe`/u,
   );
-  assert.match(conditions, /リンクされていない sourceId には `set_\*_overview` を呼ばない/u);
+  assert.match(conditions, /`update_\*` の `overviewRecipe` には、リンク済みの sourceId だけを渡す/u);
   assert.match(conditions, /`match_\*_overviews` はリンクの前でもよい/u);
   assert.match(conditions, /Outlookの原文はメール本文のまま条件へコピーしない/u);
   assert.match(
     conditions,
-    /Save 原文 with `create_url_source` `originalText`, then `link_source_to_record`, then `set_\*_overview` `mode=SOURCE_RECIPE`/u,
+    /Save 原文 with `create_url_source` `originalText`, then create with that `sourceId` and `overviewRecipe`, or `link_source_to_record` and then `update_\*` with `overviewRecipe`/u,
   );
-  assert.match(conditions, /Do not call `set_\*_overview` for a sourceId that is not linked/u);
+  assert.match(conditions, /On update, `overviewRecipe\.sourceId` must already be linked/u);
+  assert.doesNotMatch(conditions, /set_(project|candidate)_overview|mode=SOURCE_RECIPE/u);
   assert.match(conditions, /`match_\*_overviews` may still run before the link/u);
   assert.match(conditions, /An Outlook mail stays `MailReference\.bodyText`/u);
   assert.match(conditions, /Do not copy it onto the project or candidate/u);
@@ -397,6 +399,7 @@ test("inbox skill links only unambiguous project or candidate and keeps ambiguou
   assert.match(skill, /Pass `candidateId` only when exactly one existing CANDIDATE/u);
   assert.match(skill, /keep the clear external proposal as a マッチング with only the mail linked/u);
   assert.match(skill, /案件・要員接続要確認/u);
-  assert.match(skill, /set_matching_reason` `mode=SOURCE_RECIPE`/u);
+  assert.match(skill, /`create_matching` with the mail `sourceId`, a deterministic `requestId`, and `reasonRecipe`/u);
+  assert.match(skill, /Do not save the reason in a separate call/u);
   assert.match(skill, /reuses one マッチング per organization \+ Outlook conversation/u);
 });

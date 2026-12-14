@@ -55,7 +55,7 @@ Before that call, list the same recruiting rows again with `recruitmentStatuses:
 
 List with `recruitmentStatuses: ["unset"]` and paginate `cursor` = `nextCursor`. Do not pass `createdAfter`, `createdBefore`, `updatedAfter`, or `updatedBefore`. Those filters use record `updatedAt` / `createdAt`.
 
-Do not pass `overview` or `originalText`. Do not `unlink_source_from_record`. Do not `delete_url_source`. Do not `set_project_overview` / `set_candidate_overview`.
+Do not pass `overview` or `originalText`. Do not `unlink_source_from_record`. Do not `delete_url_source`. Do not pass `overviewRecipe`.
 
 ## Reject unset matchings
 
@@ -84,7 +84,7 @@ Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do 
 ## Do not call
 
 - `match_project_overviews` or `match_candidate_overviews`
-- `create_project` / `create_candidate` / `set_*_overview`
+- `create_project` / `create_candidate` / `overviewRecipe`
 - `create_url_source` / `link_source_to_record` / `unlink_source_from_record` / `delete_url_source`
 - `create_matching`
 - `create_collaboration_comment` for anything other than the `鮮度を保つ為却下` comment before a reject

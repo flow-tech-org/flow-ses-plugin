@@ -7,11 +7,11 @@ const inbox = read("process-inbox");
 const conditions = read("structured-conditions");
 
 test("取り込みはスキルを条件と同じ1回の update_* で渡す", () => {
-  assert.match(inbox, /Skills go on that same `update_\*` call/u);
+  assert.match(inbox, /Skills go on that same call/u);
   assert.match(inbox, /never in a later separate call/u);
-  assert.match(inbox, /`update_\*` for numbers, flags, and skills in one call/u);
+  assert.match(inbox, /one `update_\*` call with numbers, flags, skills, and `overviewRecipe`/u);
   assert.doesNotMatch(inbox, /numbers and flags only/u);
-  assert.match(inbox, /Do not tag skills on this step: they were saved on the step 1 `update_\*` call\./u);
+  assert.match(inbox, /The 概要 goes on that same call as `overviewRecipe`/u);
   assert.match(conditions, /on the same call that saves the other conditions, not in a later separate call/u);
 });
 
