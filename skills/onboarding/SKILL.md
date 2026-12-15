@@ -150,7 +150,7 @@ When the customer uses no mail, 2 asks no question about the source and takes th
 
 Goal: partner companies whose mail cannot be read with the shared rules get their own 会社スキル, so the scheduled メール取り込み registers their 案件・要員 correctly from the first run. The `company_skills` step is `done` when at least one company has a 会社スキル. When it is `todo` (none saved, or the customer kept the shared skills only last time), ask once whether to make 会社スキル now; skip it when they say no. When the customer uses no mail (Rules, メールを使わないとき), skip this whole section without asking and go to 3.
 
-A 会社スキル is Markdown text saved on one partner company in the 会社台帳 (`set_company_skill`). `flow-ses:process-inbox` and the other flow-ses skills read it with `get_company_skill` for the sender's company and follow it. The customer can read and edit it on that company's detail in the 会社台帳 screen. No file is handed over or installed on claude.ai. Everything a 会社スキル does not mention follows the shared skills, so most partners need none.
+A 会社スキル is Markdown text saved on one partner company in the 会社台帳 (`set_company_skill`). `flow-ses:process-inbox` and the other flow-ses skills read it with `get_company_skill` for the sender's company and follow it. The customer can read it on that company's detail in the 会社台帳 screen; only the AI changes it (`set_company_skill`). No file is handed over or installed on claude.ai. Everything a 会社スキル does not mention follows the shared skills, so most partners need none.
 
 1. Ask which of the two the customer wants, with these choices, explaining each in plain words in its description:
    - **メールから提案する（おすすめ）**: AI が会社台帳の会社ごとに、選んだ期間（既定は直近1週間）に届いたメールをメールボックスから取り込んで読み、共通の決まりでは読み違える会社にだけ会社スキルを提案する。
@@ -197,7 +197,7 @@ A 会社スキル is Markdown text saved on one partner company in the 会社台
    ```
 
 5. After the OK in 2.2.6, save each one with `set_company_skill` (`companyId`, the whole text). It replaces the company's 会社スキル.
-6. List the companies whose 会社スキル was saved, in one line each, and say they can read or change it on the company's detail in the 会社台帳 (show the `companies` step's `url` from `get_onboarding_status` as a link).
+6. List the companies whose 会社スキル was saved, in one line each, and say they can read it on the company's detail in the 会社台帳 (show the `companies` step's `url` from `get_onboarding_status` as a link) and change it by asking the AI.
 
 ## 3. URL取り込み
 
