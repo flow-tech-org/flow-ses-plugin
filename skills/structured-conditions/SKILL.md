@@ -169,7 +169,7 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `soloProprietorAllowed` / `foreignNationalityAllowed`.
-- 要員 `isSoloProprietor`, from the body, cell, and 会社スキル: the person's own 所属 or 雇用形態 `フリーランス`, `所属フリーランス` (`弊社所属フリーランス`, `1社先所属フリーランス`), or `個人事業主` is `true`; `正社員`, `契約社員`, `N社先正社員` is `false`. A sentence addressed to everyone in the mail (`弊社所属フリーランス人材`) counts for each of them. Past freelance work in the PR or history does not decide it. When it cannot be decided, report it and do not register that 要員. Do not read the skill sheet for it.
+- 要員 `isSoloProprietor`, from the body, cell, and 会社スキル: the person's own 所属 or 雇用形態 `フリーランス`, `所属フリーランス` (`弊社所属フリーランス`, `1社先所属フリーランス`), or `個人事業主` is `true`; `正社員`, `契約社員`, `N社先正社員` is `false`. A sentence addressed to everyone in the mail (`弊社所属フリーランス人材`) counts for each of them. Past freelance work in the PR or history does not decide it. When it cannot be decided, pass `isSoloProprietor: null` (未設定) and register the 要員. Do not read the skill sheet for it.
 
 ### 年齢
 
@@ -215,5 +215,5 @@ Send these when the source and the 会社スキル state nothing. A field not li
 | 案件 `ageMin` / `ageMax`, `requiredGender`, `dispatchContractRequired` | `null` | allowed |
 | 要員 `statedAffiliationDepth` | `-1` | rejected |
 | 要員 `isForeignNationality` | `false` | rejected |
-| 要員 `isSoloProprietor` | no default: decide it or do not register | rejected |
+| 要員 `isSoloProprietor` | `null` (未設定) | allowed |
 | 要員 `gender`, `ageYears` | `null` | allowed |
