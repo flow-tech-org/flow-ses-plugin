@@ -107,7 +107,7 @@ Do not warn about membership in advance: the customer opened this session from t
 
 ## 1. 会社台帳と取り込みフォルダ (`companies`, `ingest_folders`)
 
-Goal: the partner companies the customer trades with are in the ledger, with 配信先, 担当者, and 配信受付, their mail is sorted the way the customer wants, and the folders where 案件・要員 mail arrives are ingested into the メール台帳.
+Goal: the partner companies the customer trades with are in the ledger, with 配信先 and 担当者, their mail is sorted the way the customer wants, and the folders where 案件・要員 mail arrives are ingested into the メール台帳.
 
 When `companies` is `done` but `ingest_folders` is not (an earlier run stopped after registering the companies), start at 5. When the customer uses no mail (Rules, メールを使わないとき), 1 is then done.
 
@@ -124,13 +124,13 @@ When the customer uses no mail, 2 asks no question about the source and takes th
 
 3. Check the list with exactly two questions, and do not ask a third OK on the whole table after them:
    1. Show the list once as a numbered table (会社名, ドメイン, 配信先, 担当者). When a 会社名 is unknown (only the domain or an address is known), put a tentative name in the table, mark it 「（仮）」, and say under the table which numbers are tentative. Then ask whether to register them all, with the choices 「すべて登録する」「今は登録しない」 (no 「一部だけ」 choice). End the question with 「一部だけにするときは残す番号か外す番号を、（仮）の正しい会社名が分かるときはその名前を、下の「その他」に書いてください。」. On 「今は登録しない」, register none, skip the next question, and go to 5.
-   2. Ask which partners do not want 案件配信 or 要員配信 from the customer, with the choices 「すべて両方受ける」「あとで会社台帳で設定する」 (no 「受けない会社がある」 choice; both choices keep both 配信 for every company, and 配信受付 can be changed per company in 会社台帳 later). End the question with 「受け取らない会社があるときは、会社名か番号と、受け取らない配信（案件・要員・両方）を下の「その他」に書いてください。」; most accept both.
+   2. Ask which partners do not want 案件配信 or 要員配信 from the customer, with the choices 「すべて両方受ける」「あとで会社台帳で設定する」 (no 「受けない会社がある」 choice; both choices keep both 配信 for every company, and which 配信 each 配信先 is used for can be changed in 会社台帳 later). End the question with 「受け取らない会社があるときは、会社名か番号と、受け取らない配信（案件・要員・両方）を下の「その他」に書いてください。」; most accept both.
 
    These two answers are the OK, so go straight to 4 with the list as answered. A 「（仮）」 name the customer did not correct is registered as it is; name it in the report in 4, and say it can be changed in the 会社台帳.
 4. Register every company in one `register_companies` call (at most 100 companies per call; split a longer list), leaving out the companies `list_companies` already showed. Per company pass:
    - `displayName` and `domains` (the parent domain; no consumer domains such as gmail.com).
    - `contacts`: the distribution address with `distributionRecipient: true`, `listedContact: false`; each 担当者 with `listedContact: true`.
-   - Only for a company that declines 案件配信 or 要員配信: `projectDistributionAccepted: false` or `candidateDistributionAccepted: false`. A new company accepts both, so leave both out for the others. Distribution drafts then leave that company out.
+   - Only for a company that declines 案件配信 or 要員配信: `projectDistributionAccepted: false` or `candidateDistributionAccepted: false`. A new company accepts both, so leave both out for the others. The company's 配信先 is then not used for that 配信.
 
    Do not call `add_company_contact` or `set_company_distribution_acceptance` company by company.
 
