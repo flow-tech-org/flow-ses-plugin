@@ -70,14 +70,14 @@ Do not put both kinds in one `relatedConditions` array. Do not pass `query`, `co
 
 Union by item `id` and handle each id once, in this order:
 
-1. `create_collaboration_comment` with `{ recordType: "MATCHING", recordId, body: "鮮度を保つ為却下" }`. The body is exactly `鮮度を保つ為却下`.
+1. `create_collaboration_comment` with `{ recordType: "MATCHING", recordId, body: "募集情報の鮮度を保つため、却下とさせていただきました。" }`. The body is exactly `募集情報の鮮度を保つため、却下とさせていただきました。`.
 2. Only after that comment succeeds, `update_matching` with `{ matchingId, matchingStatus: "REJECTED" }` only. Do not pass `title`, `reason`, or `matchingStatus: null`.
 
 If the comment fails, do not reject that matching.
 
 Leave `CONFIRMING`, `PROPOSING`, `REJECTED`, `PASSED_OVER`, `WITHDRAWN`, and `CONTRACT_CONFIRMED`. Do not set `CONFIRMING` to `REJECTED`. Leave a matching whose project and candidate are both still recruiting (`recruitmentStatus` null). A single linked side that is `CLOSED` is rejected.
 
-Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do not call `create_matching`. Use `create_collaboration_comment` only for the one `鮮度を保つ為却下` comment before each reject. `update_matching` also writes a SYSTEM やりとり when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
+Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do not call `create_matching`. Use `create_collaboration_comment` only for the one `募集情報の鮮度を保つため、却下とさせていただきました。` comment before each reject. `update_matching` also writes a SYSTEM やりとり when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
 
 `rejected` counts successful updates. A failed comment or a failed update goes in `errors` and is not counted in `rejected`.
 
@@ -87,7 +87,7 @@ Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do 
 - `create_project` / `create_candidate` / `overviewRecipe`
 - `create_url_source` / `link_source_to_record` / `unlink_source_from_record` / `delete_url_source`
 - `create_matching`
-- `create_collaboration_comment` for anything other than the `鮮度を保つ為却下` comment before a reject
+- `create_collaboration_comment` for anything other than the `募集情報の鮮度を保つため、却下とさせていただきました。` comment before a reject
 - `get_mail_source` / `get_url_source` for the clock
 
 ## Report
