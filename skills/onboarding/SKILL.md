@@ -290,7 +290,7 @@ Say first, in one message, that the AI already has default rules, that you will 
    - 長さ: 項目ごとに1行（説明は1文）
    - ほかに、書き方の希望（例: 最初の1文で一番合う点を書く、稼働開始にも触れる）
 4. Write each answer as short Japanese sentences addressed to the AI, only for what differs from the defaults or adds to them (例: 絞り込み方に「月単価は差を5万円以上、単価相談可なら3万円以上にする。時給はマージンを見ない。派遣契約必須の案件はマッチングしない。」、比較の仕方に「必須の△は認めない。」、理由の書き方に「歓迎の✕は書かない。」). Put rules on stored conditions (the list in 1, including 単価・マージン and 派遣契約必須) in 絞り込み方, rules that need reading the overviews or the skill sheet (the list in 2) in 比較の仕方, and rules on the reason (the list in 3) in 理由の書き方; never mix them. Leave a field empty when nothing differs. Do not copy partner or person names. Show the texts for one OK (「この内容で保存する」「今はしない」) and fix what the customer corrects.
-5. Save with `set_matching_instructions` (`filterInstructions`, `comparisonInstructions`, `reasonInstructions`; ADMIN only). If the customer wants no changes at all, save nothing and say the defaults are used. Show the 会社設定 `url` from `get_onboarding_status` (the `organization` step) as a link and say they can change the instructions there at any time, or by asking for マッチングの指示の変更.
+5. Save with `set_matching_instructions` (`filterInstructions`, `comparisonInstructions`, `reasonInstructions`; ADMIN only). If the customer wants no changes at all, save nothing and say the defaults are used. Show the 会社設定 `url` from `get_onboarding_status` (the `organization` step) as a link and say they can read them there and change them by asking the AI.
 
 ## 5. 配信メールの文面 (`mail_texts`)
 
