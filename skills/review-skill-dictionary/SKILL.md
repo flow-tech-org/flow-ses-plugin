@@ -13,7 +13,7 @@ description: >-
 
 ## Scope summary
 
-Mail and URL ingests only call `create_skill` with a name when no skill fits (`flow-ses:structured-conditions`). They never group names or set a 上位スキル. This skill does both, for the skills created in a window.
+Mail, URL, and LINE ingests, and edits on the screen, pass skill names as written; the server makes a new skill from any name that is not yet a skill or an alias. They never group names or set a 上位スキル. This skill does both, for the skills created in a window.
 
 - In scope: `search_skills` (with `createdAfter`, `withoutParent`, `query`), `update_skill` (`aliasNames` with `forceMerge`, `parentSkillId`), `move_skill_aliases`, and in a scheduled run `get_scheduled_task_last_start` / `record_scheduled_task_start` with `task: "review-skill-dictionary"`.
 - Out of scope: `create_skill` (never make a new skill, also not as a parent), `delete_skill`, renaming a skill that is not merged, changing a 上位スキル that is already set, tagging a project or candidate, matching, mail.

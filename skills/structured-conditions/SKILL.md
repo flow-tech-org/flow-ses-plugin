@@ -44,13 +44,11 @@ Not skills: 単価, places, dates, work style, headcount, interviews, age, gende
 - 必須 lines are recognized by meaning even without the word 必須 (【スキル要件】, 必要スキル, 求める経験, 応募要件, MUST, `スキル(必須)`, `【必須ワード】`, unlabeled experience lines). 歓迎 lines: 【歓迎】, 歓迎条件, あれば尚可, 尚良し, WANT, NICE TO HAVE, `スキル(尚可)`.
 - A listing that names any skill is never saved with zero skills.
 
-### 辞書の引き方
+### 辞書との関係
 
-1. Put every distinct skill name of the record (of every record of the same mail or listing) into one `search_skills` call with `names`. Each row returns the canonical `skill` whose name or alias equals that name, or `null`. Reuse each answer for the rest of the run; look a name up again only after this run created it.
-2. For the `null` names, look up the other spellings together in one more `names` call and use a match: without a vendor prefix (`Amazon` / `AWS` / `Azure` / `Google` / `Microsoft` / `IBM` / `VMware`; `Amazon ECS` is `ECS`), without a trailing version (`HTML5` → `HTML`), with or without spaces and 中黒 (`VS Code` / `VSCode`), old and new product names (`Azure AD` / `Entra ID`), abbreviation and full name (`DDD` / `ドメイン駆動設計`), Japanese and English (`Firewall` / `ファイアウォール`).
-3. Only when nothing fits, `create_skill` with the name only. That is the only change an ingest makes to the スキル辞書: no `parentSkillId`, `update_skill`, `move_skill_aliases`, or `delete_skill`. Grouping and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`).
+Write each skill name as the listing writes it, with no dictionary lookup: the server tags the skill whose name or alias equals the name, and makes a new skill from any other name. Ingests make no other change to the スキル辞書 (no `update_skill`, `move_skill_aliases`, or `delete_skill`); grouping spellings and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`). So never leave a skill out because it may not be in the dictionary.
 
-Pass the canonical names as `skills` inside `projectCondition` / `candidateCondition`, on the same call that saves the other conditions. `skills` replaces the tags, omitting it keeps them, and `[]` clears them. Skill lines stay in the 概要 and the 原文; tags are an index, not a copy of the sentences.
+Pass the names as `skills` inside `projectCondition` / `candidateCondition`, on the same call that saves the other conditions. `skills` replaces the tags, omitting it keeps them, and `[]` clears them. Skill lines stay in the 概要 and the 原文; tags are an index, not a copy of the sentences.
 
 ## スキルシート
 

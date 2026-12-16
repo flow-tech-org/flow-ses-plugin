@@ -43,18 +43,18 @@ const CONTRACTS: Record<string, Contract> = {
   "process-inbox": {
     required: [
       "list_mail_sources", "get_company_skill", "match_project_overviews", "match_candidate_overviews", "link_source_to_record",
-      "create_project", "create_candidate", "create_matching", "create_other", "search_skills", "record_scheduled_task_start",
+      "create_project", "create_candidate", "create_matching", "create_other", "record_scheduled_task_start",
     ],
     writes: [
       "add_candidate_attachment", "add_project_attachment", "create_candidate", "create_matching", "create_other", "create_project",
-      "create_skill", "delete_candidate", "delete_candidate_attachment", "delete_project_attachment", "link_source_to_record",
+      "delete_candidate", "delete_candidate_attachment", "delete_project_attachment", "link_source_to_record",
       "record_scheduled_task_start", "update_candidate", "update_project",
     ],
   },
   "process-line": {
-    required: ["list_line_sources", "get_line_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate", "search_skills"],
+    required: ["list_line_sources", "get_line_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate"],
     writes: [
-      "add_candidate_attachment", "add_project_attachment", "create_candidate", "create_project", "create_skill",
+      "add_candidate_attachment", "add_project_attachment", "create_candidate", "create_project",
       "delete_candidate_attachment", "link_source_to_record", "record_scheduled_task_start", "update_candidate", "update_project",
     ],
   },
@@ -73,7 +73,7 @@ const CONTRACTS: Record<string, Contract> = {
   "register-url-listings": {
     required: ["list_company_skills", "create_url_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate"],
     writes: [
-      "add_candidate_attachment", "create_candidate", "create_project", "create_skill", "create_url_source",
+      "add_candidate_attachment", "create_candidate", "create_project", "create_url_source",
       "delete_candidate_attachment", "link_source_to_record", "update_candidate", "update_project",
     ],
   },
@@ -82,8 +82,8 @@ const CONTRACTS: Record<string, Contract> = {
     writes: ["update_skill", "move_skill_aliases", "record_scheduled_task_start", "delete_skill"],
   },
   "structured-conditions": {
-    required: ["search_skills", "create_skill", "add_candidate_attachment", "get_candidate_attachment_download_link"],
-    writes: ["create_skill", "add_candidate_attachment", "create_url_source", "create_project", "create_candidate", "update_project", "update_candidate"],
+    required: ["add_candidate_attachment", "get_candidate_attachment_download_link"],
+    writes: ["add_candidate_attachment", "create_url_source", "create_project", "create_candidate", "update_project", "update_candidate"],
   },
 };
 
