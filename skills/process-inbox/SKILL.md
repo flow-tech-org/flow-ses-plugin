@@ -72,8 +72,6 @@ Split the work by company, and a company's mail into forks of at most 5 mails: e
 
 `list_mail_sources` returns the newest first. Before steps 3 to 5b, sort the rows you will handle (this session's, or one company's in a subagent) by the time the mail was received or sent (`receivedAt`, else `sentAt`), oldest first. Then take one mail at a time and finish it before the next: classify it (3), run `match_project_overviews` or `match_candidate_overviews` and link it or create from it (4), and save the 概要, conditions, and attachments of what it created or touched (5b). Do not classify or match the whole list first and save 概要 at the end.
 
-So when the same 案件 or 要員 is sent more than once in the window, the first mail creates the record and saves its 概要, and the later resend finds that record through `match_project_overviews` or `match_candidate_overviews` (`EXACT` links it with no rewrite, `NEAR` updates it to the newer mail) instead of creating a second record or redoing the same work.
-
 ### 3. Classify remaining unlinked messages
 
 Classify from the subject first; open body with `get_mail_source` when the subject is ambiguous **or** the sender company has a **会社スキル** that may split one mail into several PROJECT/CANDIDATE profiles.
@@ -127,7 +125,7 @@ For a remaining **inbound** mail that classifies as PROJECT or CANDIDATE (or bot
 1. Call `create_project` and/or `create_candidate` once per 案件 or 要員 block, each with the mail `sourceId`. The record is linked to that mail in the same call. With a mail `sourceId`, create keeps the mail body as the 原文 on its source, copies that mail's FILE attachments, uses the mail subject when `title` is omitted, and sets the sender's company unless `companyId` is given. Pass the structured conditions (with skills) and `overviewRecipe` on this same call (step 5b).
 2. Pass a deterministic `requestId` per record: organization id + mail reference id + the block's number in body order (`…:1`, `…:2`; the tool namespaces by type). A retry with the same `requestId` returns the same record. Example: three 要員 → `create_candidate({ sourceId, requestId: "<org>:<mail>:1", title: "T.S 28歳" })`, then `:2` with `"K.M 35歳"`, then `:3` with `"A.Y 42歳"`. `title` is that block's 案件名, or イニシャル / 年齢 / 職種; omit it only when the record should keep the mail subject.
 3. Fan out to N records only when the 会社スキル and the body make N independent blocks clear. When the count is unclear, do not fan out: `review_required`. Without a 会社スキル, never create a second record for the same subject in one run.
-4. A create that fails because the link or the shell already exists is reuse: continue. When a resend is already linked to N records, do not create extras. A count mismatch is `review_required`.
+4. A create that fails because the link or the shell already exists is reuse: continue. When a resend is already linked to N records, do not create extras. A count mismatch is `review_required`. A `DUPLICATE_LISTING` refusal carries a match result in `details`: handle it as above; never retry with `differentFromRecordIds`.
 5. Add the created record ids to the touched set.
 6. `ownCompany: true` and `affiliationDepth: 0` only when the person is 自社 直所属. In a 協力会社's mail, 弊社 / 弊社正社員 / 弊社個人事業主 / 弊社直所属 is that partner, not 自社: create a normal partner candidate with the mail `sourceId` (so the company is the sender) and pass `statedAffiliationDepth: 0` as written. Do not require an email.
 

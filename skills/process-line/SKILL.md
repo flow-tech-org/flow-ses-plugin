@@ -57,7 +57,7 @@ With more than 5 messages, run subagents in rounds as `flow-ses:process-inbox` 2
 2. By result:
    - `EXACT`: `link_source_to_record` to every returned record. Do not update the 概要 or conditions. `linkedExisting`.
    - `NEAR` / `AMBIGUOUS`: Decide from the returned `differences`, not by reading the records: each entry is one stored 概要 within distance with its `recordIds`, and `changes` lists only the lines that differ (`stored` is the saved line, `incoming` this run's line; an empty side is a line only on the other side). Every line not in `changes` is the same. It is the same 案件 when no change touches the 募集ポジション or 必須スキル, and the same 要員 when no change also touches the person (氏名・イニシャル, 性別, or an 年齢 that is not one year older). Do not call `get_project` / `get_candidate` to read the stored 概要, except for an entry with `truncated: true` or when `differences` is missing; then read only that record's 概要. Link and refresh only a record that is the same 案件 (same 募集ポジション and 必須スキル) or the same 要員 (also the same person). Otherwise `reviewRequired`: do not link, overwrite, or create a second record.
-   - `NONE`: `create_project` / `create_candidate` with the listing's `title`, `companyId`, the message's `sourceId` (the record is linked to that message in the same call), and the conditions and `overviewRecipe` of section 5 in that same call. `created`.
+   - `NONE`: `create_project` / `create_candidate` with the listing's `title`, `companyId`, the message's `sourceId` (the record is linked to that message in the same call), and the conditions and `overviewRecipe` of section 5 in that same call. `created`. A `DUPLICATE_LISTING` refusal carries a match result in `details`: handle it as above; never retry with `differentFromRecordIds`.
 3. Never unlink a mail, URL, or older LINE source from a record.
 
 ### 5. Conditions, 概要, and files
@@ -87,11 +87,11 @@ Report a compact Japanese summary, then this JSON:
 }
 ```
 
-Say that nothing was sent on LINE or by mail and that matchings were not evaluated.
+Say that nothing was sent and matchings were not evaluated.
 
 ## Guardrails
 
 - Only messages from `list_line_sources`. `list_line_sources` lists only talks linked to a company (a talk with no company and the LINE通知 destination stay on LINE台帳 for people only, not imported); never ask the customer to paste a message in a scheduled run.
-- Create only on `NONE`. Do not close, delete, or unlink records here.
+- Do not close, delete, or unlink records here.
 - Never link a talk to a company: only a person does that on the 会社台帳 screen.
 - Never send mail, create drafts, or reply on LINE.
