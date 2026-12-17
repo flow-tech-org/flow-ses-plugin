@@ -163,7 +163,7 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 ## 都道府県・開始・年齢・その他
 
 - 都道府県: one JIS 2-digit `prefectureCode` (東京 = `13`). 全国 or several prefectures is a note, not one code. A station implies its prefecture; keep the station line in the 概要.
-- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. `即日` / `即日のみ` / `即日開始`, `随時`, and no start at all are the current Asia/Tokyo month, written before saving (the server rejects a missing month and does not fill it). `随時` is not rewritten as 即日, and `即日以外の開始日` is not 即日.
+- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. `即日` / `即日のみ` / `即日開始`, `随時`, and no start at all are the current Asia/Tokyo month. `随時` is not rewritten as 即日, and `即日以外の開始日` is not 即日.
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `soloProprietorAllowed` / `foreignNationalityAllowed`.
@@ -200,7 +200,7 @@ Send these when the source and the 会社スキル state nothing. A field not li
 | --- | --- | --- |
 | 稼働割合 min / max | 100 / 100 (副業: 0 / 100) | rejected |
 | 出社頻度 min / max | 0 / 5 | rejected |
-| `startYearMonth` | current Asia/Tokyo month | rejected |
+| `startYearMonth` | current Asia/Tokyo month | allowed |
 | `unitPriceKind` | `MONTHLY` | rejected |
 | `monthlyUnitPriceBasis` | `AT_STATED_UTILIZATION` | rejected |
 | 単価 min / max | `null` | allowed |
