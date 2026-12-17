@@ -97,7 +97,7 @@ For remaining `OUTBOUND` that is not a PROJECT, CANDIDATE, clear proposal, or di
 
 Resolve the sender company (`senderCompany.id`, or `list_companies` by domain) and read its **会社スキル** with `get_company_skill` (`companyId`) before creating. The 会社スキル is the Markdown the customer saved on that company in the 会社台帳; `skill: null` means it has none. Company-specific rules live only there, never in this shared skill, and the server stores it but does not apply it. Follow it for:
 
-- how many blocks one mail holds and which block is which record (without one, one mail is one record);
+- how many blocks one mail holds and which block is which record (without one, see 4b item 3);
 - how to map skill-sheet URLs;
 - how to read structured conditions (単価税区分, 再配信, and any other stated mapping) and its defaults (a 会社スキル default wins over the `flow-ses:structured-conditions` defaults, and what the source states wins over both);
 - closing a listing as 募集終了.
@@ -124,7 +124,7 @@ For a remaining **inbound** mail that classifies as PROJECT or CANDIDATE (or bot
 
 1. Call `create_project` and/or `create_candidate` once per 案件 or 要員 block, each with the mail `sourceId`. The record is linked to that mail in the same call. With a mail `sourceId`, create keeps the mail body as the 原文 on its source, copies that mail's FILE attachments, uses the mail subject when `title` is omitted, and sets the sender's company unless `companyId` is given. Pass the structured conditions (with skills) and `overviewRecipe` on this same call (step 5b).
 2. Pass a deterministic `requestId` per record: organization id + mail reference id + the block's number in body order (`…:1`, `…:2`; the tool namespaces by type). A retry with the same `requestId` returns the same record. Example: three 要員 → `create_candidate({ sourceId, requestId: "<org>:<mail>:1", title: "T.S 28歳" })`, then `:2` with `"K.M 35歳"`, then `:3` with `"A.Y 42歳"`. `title` is that block's 案件名, or イニシャル / 年齢 / 職種; omit it only when the record should keep the mail subject.
-3. Fan out to N records only when the 会社スキル and the body make N independent blocks clear. When the count is unclear, do not fan out: `review_required`. Without a 会社スキル, never create a second record for the same subject in one run.
+3. Fan out to N records only when the 会社スキル or the body makes N independent blocks clear. Without a 会社スキル, the body does only when the same heading (such as 【氏名】, 【案件名】, or ■1・■2) starts each of the N blocks. When the count is unclear, do not fan out: `review_required`.
 4. A create that fails because the link or the shell already exists is reuse: continue. When a resend is already linked to N records, do not create extras. A count mismatch is `review_required`. A `DUPLICATE_LISTING` refusal carries a match result in `details`: handle it as above; never retry with `differentFromRecordIds`.
 5. Add the created record ids to the touched set.
 6. `ownCompany: true` and `affiliationDepth: 0` only when the person is 自社 直所属. In a 協力会社's mail, 弊社 / 弊社正社員 / 弊社個人事業主 / 弊社直所属 is that partner, not 自社: create a normal partner candidate with the mail `sourceId` (so the company is the sender) and pass `statedAffiliationDepth: 0` as written. Do not require an email.
