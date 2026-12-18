@@ -103,7 +103,7 @@ For a `created` record these go on the create call. For each `updated` record, o
 
 1. `projectCondition` / `candidateCondition` from the 原文, following `flow-ses:structured-conditions` and the 会社スキル's 条件 rules (the 原文 wins over both). Pass skill names as the 原文 writes them. The partner is a 協力会社: never pass `ownCompany: true`. Do not pass `overview`.
 2. `overviewRecipe` (`{ coreRanges, replacements, insertions }`, the recipe `match_*` compared). On create it cuts from the call's `sourceId`; on update add the linked `sourceId` inside `overviewRecipe`. Do not call `preview_source_recipe` for the same recipe: `match_*` already applied it.
-3. 要員 skill sheet: when the 会社スキル names a skill-sheet link, call `add_candidate_attachment` (`sourceUrl`) with that link (`name` = `<title> スキルシート.xlsx`, or the file's own extension). When a new FILE is stored and an older FILE with the same `name` is on that 要員, `delete_candidate_attachment` the older one. A link that cannot be downloaded is `スキルシート未確認`; keep the existing FILE. Never attach the partner's listing file or page itself as a FILE, and never attach skill sheets to 案件.
+3. 要員 skill sheet: when the 会社スキル names a skill-sheet link, call `add_candidate_attachment` (`sourceUrl`, `replaceSameName: true`) with that link (`name` = `<title> スキルシート.xlsx`, or the file's own extension). The same bytes return the stored FILE; a newer sheet replaces the FILE with the same `name`. When it stores a new FILE under a new name and this 要員's older skill sheet is still there, `delete_candidate_attachment` the older one. A link that cannot be downloaded is `スキルシート未確認`; keep the existing FILE. Never attach the partner's listing file or page itself as a FILE, and never attach skill sheets to 案件.
 
 ### 4. Report
 
