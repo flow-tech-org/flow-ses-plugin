@@ -17,7 +17,7 @@ export const SKILL_BYTE_BUDGET: Record<string, number> = {
   "evaluate-project-matchings": 11_500,
   "evaluate-recent-matchings": 8_000,
   "matching-rules": 37_000,
-  onboarding: 97_500,
+  onboarding: 97_000,
   "process-inbox": 27_500,
   "process-line": 11_500,
   "read-office-attachments": 3_500,
@@ -36,6 +36,7 @@ function skillBytes(name: string) {
 // SKILL.md の外に出した、必要なときだけ読むファイル。
 const EXTRA_FILE_BYTE_BUDGET: Record<string, number> = {
   "matching-rules/anchors.md": 4_000,
+  "onboarding/screen-steps.md": 4_500,
 };
 
 for (const [file, budget] of Object.entries(EXTRA_FILE_BYTE_BUDGET)) {
