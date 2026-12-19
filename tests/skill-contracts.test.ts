@@ -78,8 +78,8 @@ const CONTRACTS: Record<string, Contract> = {
     ],
   },
   "review-skill-dictionary": {
-    required: ["search_skills", "update_skill", "move_skill_aliases", "record_scheduled_task_start"],
-    writes: ["update_skill", "move_skill_aliases", "record_scheduled_task_start", "delete_skill"],
+    required: ["search_skills", "update_skill", "record_scheduled_task_start"],
+    writes: ["update_skill", "record_scheduled_task_start", "delete_skill"],
   },
   "structured-conditions": {
     required: ["add_candidate_attachment", "get_candidate_attachment_download_link"],

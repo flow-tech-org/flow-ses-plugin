@@ -70,7 +70,6 @@ export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "list_url_sources",
   "match_candidate_overviews",
   "match_project_overviews",
-  "move_skill_aliases",
   "notify_new_matchings",
   "preview_candidate_distribution_drafts",
   "preview_conversation_reply_draft",

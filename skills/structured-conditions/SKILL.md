@@ -46,7 +46,7 @@ Not skills: 単価, places, dates, work style, headcount, interviews, age, gende
 
 ### 辞書との関係
 
-Write each skill name as the listing writes it, with no dictionary lookup: the server tags the skill whose name or alias equals the name, and makes a new skill from any other name. Ingests make no other change to the スキル辞書 (no `update_skill`, `move_skill_aliases`, or `delete_skill`); grouping spellings and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`). So never leave a skill out because it may not be in the dictionary.
+Write each skill name as the listing writes it, with no dictionary lookup: the server tags the skill whose name or alias equals the name, and makes a new skill from any other name. Ingests make no other change to the スキル辞書 (no `update_skill` or `delete_skill`); grouping spellings and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`). So never leave a skill out because it may not be in the dictionary.
 
 Pass the names as `skills` inside `projectCondition` / `candidateCondition`, on the same call that saves the other conditions. `skills` replaces the tags, omitting it keeps them, and `[]` clears them. Skill lines stay in the 概要 and the 原文; tags are an index, not a copy of the sentences.
 
