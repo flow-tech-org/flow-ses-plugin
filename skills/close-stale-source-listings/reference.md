@@ -77,7 +77,7 @@ If the comment fails, do not reject that matching.
 
 Leave `CONFIRMING`, `PROPOSING`, `REJECTED`, `PASSED_OVER`, `WITHDRAWN`, and `CONTRACT_CONFIRMED`. Do not set `CONFIRMING` to `REJECTED`. Leave a matching whose project and candidate are both still recruiting (`recruitmentStatus` null). A single linked side that is `CLOSED` is rejected.
 
-Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do not call `create_matching`. Use `create_collaboration_comment` only for the one `募集情報の鮮度を保つため、却下とさせていただきました。` comment before each reject. `update_matching` also writes a SYSTEM やりとり when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
+Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do not call `create_matching`. Use `create_collaboration_comment` only for the one `募集情報の鮮度を保つため、却下とさせていただきました。` comment before each reject. `update_matching` also writes a SYSTEM コメント when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
 
 `rejected` counts successful updates. A failed comment or a failed update goes in `errors` and is not counted in `rejected`.
 

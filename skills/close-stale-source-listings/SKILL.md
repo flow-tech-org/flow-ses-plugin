@@ -144,7 +144,7 @@ A matching whose project and candidate are both still recruiting (`recruitmentSt
 
 Do not call `get_matching`, `get_project`, or `get_candidate` for this step. Do not read overviews. Do not judge a fit. Do not call `create_matching`.
 
-Post exactly one reject comment per rejected matching, before the reject. Do not post it on a matching you leave alone. `update_matching` also writes a SYSTEM やりとり when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
+Post exactly one reject comment per rejected matching, before the reject. Do not post it on a matching you leave alone. `update_matching` also writes a SYSTEM コメント when `matchingStatus` changes. Do not add any other comment and do not delete that SYSTEM comment.
 
 Do not change a project or candidate overview, 原文, or conditions. Do not unlink. Do not send mail. Do not create a draft.
 
