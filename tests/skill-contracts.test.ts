@@ -48,14 +48,15 @@ const CONTRACTS: Record<string, Contract> = {
     writes: [
       "add_candidate_attachment", "add_project_attachment", "create_candidate", "create_matching", "create_other", "create_project",
       "delete_candidate", "delete_candidate_attachment", "delete_project_attachment", "link_source_to_record",
-      "record_scheduled_task_start", "update_candidate", "update_project",
+      "record_scheduled_task_start", "report_scheduled_task_notices", "update_candidate", "update_project",
     ],
   },
   "process-line": {
     required: ["list_line_sources", "get_line_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate"],
     writes: [
       "add_candidate_attachment", "add_project_attachment", "create_candidate", "create_project",
-      "delete_candidate_attachment", "link_source_to_record", "record_scheduled_task_start", "update_candidate", "update_project",
+      "delete_candidate_attachment", "link_source_to_record", "record_scheduled_task_start", "report_scheduled_task_notices",
+      "update_candidate", "update_project",
     ],
   },
   "read-office-attachments": {
@@ -83,7 +84,7 @@ const CONTRACTS: Record<string, Contract> = {
   },
   "structured-conditions": {
     required: ["add_candidate_attachment", "get_candidate_attachment_download_link"],
-    writes: ["add_candidate_attachment", "create_url_source", "create_project", "create_candidate", "update_project", "update_candidate"],
+    writes: ["add_candidate_attachment", "create_url_source", "create_project", "create_candidate", "report_scheduled_task_notices", "update_project", "update_candidate"],
   },
 };
 
