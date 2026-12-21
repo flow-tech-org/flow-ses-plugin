@@ -1,10 +1,12 @@
 name: check
+# main の必須チェックなので PR で流す。下書きの PR では流さない（Actions の分数を節約する）。下書きを解除したとき（ready_for_review）から流す。
+# main へのマージ直後には流さない（PR で通った中身で、release でもスキルのテストと validate をもう一度流す）。
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 jobs:
   check:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
