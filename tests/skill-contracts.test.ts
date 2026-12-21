@@ -32,12 +32,12 @@ const CONTRACTS: Record<string, Contract> = {
     writes: ["create_matching", "record_scheduled_task_start"],
   },
   onboarding: {
-    required: ["get_onboarding_status", "set_company_skill", "set_matching_instructions", "set_onboarding_scheduled_tasks", "enable_mail_ingest_folders"],
+    required: ["get_onboarding_status", "set_company_skill", "set_matching_instructions", "set_onboarding_scheduled_tasks", "enable_mail_ingest_folders", "preview_url_import", "set_company_url_import_setting"],
     writes: [
       "add_company_contact", "create_gmail_filter", "create_gmail_label", "create_outlook_mail_folder", "create_outlook_rule",
       "enable_mail_ingest_folders", "refresh_mail_ingest_folders", "set_company_distribution_acceptance", "set_company_skill",
       "set_mail_texts", "set_matching_instructions", "set_onboarding_scheduled_tasks", "sync_company_recent_mail", "sync_mail_ledger",
-      "update_outlook_rule",
+      "update_outlook_rule", "set_company_url_import_setting",
     ],
   },
   "process-inbox": {
@@ -71,10 +71,10 @@ const CONTRACTS: Record<string, Contract> = {
     ],
   },
   "register-url-listings": {
-    required: ["list_company_skills", "create_url_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate"],
+    required: ["list_url_import_targets", "import_url_listings", "get_url_source", "list_company_skills", "create_url_source", "match_project_overviews", "match_candidate_overviews", "create_project", "create_candidate", "report_scheduled_task_notices"],
     writes: [
-      "add_candidate_attachment", "create_candidate", "create_project", "create_url_source",
-      "delete_candidate_attachment", "link_source_to_record", "update_candidate", "update_project",
+      "add_candidate_attachment", "create_candidate", "create_project", "create_url_source", "import_url_listings",
+      "delete_candidate_attachment", "link_source_to_record", "report_scheduled_task_notices", "update_candidate", "update_project",
     ],
   },
   "review-skill-dictionary": {

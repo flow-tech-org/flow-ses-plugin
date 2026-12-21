@@ -25,7 +25,7 @@ export function frontmatter(text: string) {
   return { name, description };
 }
 
-const TOOL_PREFIX = /^(?:list|get|create|update|delete|set|send|add|preview|search|match|link|unlink|sync|ensure|record|notify|refresh|enable|move|compare|screen)_/u;
+const TOOL_PREFIX = /^(?:list|get|create|update|delete|set|send|add|preview|search|match|link|unlink|sync|ensure|record|report|import|notify|refresh|enable|move|compare|screen)_/u;
 
 /** バッククォートで囲んだツール名らしい語（`list_projects` など）。 */
 export function toolMentions(text: string) {

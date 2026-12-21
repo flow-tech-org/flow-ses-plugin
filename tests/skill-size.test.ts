@@ -22,7 +22,7 @@ export const SKILL_BYTE_BUDGET: Record<string, number> = {
   "process-line": 11_500,
   "read-office-attachments": 3_500,
   "register-ses-partner-business-card": 18_000,
-  "register-url-listings": 15_500,
+  "register-url-listings": 14_500,
   "review-skill-dictionary": 6_000,
   "structured-conditions": 22_500,
 };
