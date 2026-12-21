@@ -205,46 +205,31 @@ Goal: partner companies that publish their 案件・要員 at a URL anyone can o
 1. Ask whether any partner publishes 案件・要員 at a URL (a spreadsheet, a shared file, or a page on their website), with the choices 「公開している会社はない」「今はしない（あとで追加する）」. Do not offer an 「ある」 choice: picking it leaves no place to write the URL. End the question with 「ある場合は、下の「その他」に会社名とURLを書いてください（複数まとめて書けます）。」. When the free answer names a company but no URL, or a URL but no company, ask for the missing part in a follow-up question, again written in 「その他」. Say in plain words that only URLs that open without signing in can be imported: the scheduled task cannot sign in, and Flow SES does not keep passwords. If the customer names none, say they can add one later by asking for URL取り込みの追加, and go to 4.
 2. For each URL:
    1. Find the company with `list_companies`. If it is not in the 会社台帳, register it as in 1.4 first.
-   2. Download it as `flow-ses:register-url-listings` Preflight describes (the same download URL, the same readers), following redirects, and note every host the download reached (`curl -sSL -o <file> -w '%{url_effective}'`, plus the hosts of the listing pages it links to). Those hosts are the ドメイン the scheduled task's environment must allow. Write a host whose first label changes from download to download as a wildcard: a Google Spreadsheet or Doc export redirects to a host like `doc-0g-8s-sheets.googleusercontent.com`, so its ドメイン are `docs.google.com` and `*.googleusercontent.com`.
+   2. Write a first setting and run the script, as `flow-ses:register-url-listings` 「Writing a setting」 describes (`skills/register-url-listings/scripts/split-listings.py` in this plugin, or its copy on GitHub). Note every host the download reached: those are the ドメイン the scheduled task's environment must allow.
       - A sign-in page, a password prompt, or 401 / 403: the URL is not open to everyone. Say so in plain words. For a shared file, the sharing must be changed to 「リンクを知っている全員」が閲覧可. This is hand work (as in Questions: no question card). In one message, name the file (its URL as a link) and give the steps: for a Google file, open it, press 「共有」, set 「一般的なアクセス」 to 「リンクを知っている全員」 with the role 「閲覧者」, and press 「完了」; for an Excel file on OneDrive or SharePoint, press 「共有」 and choose the link that 「リンクを知っていれば誰でも表示可能」. When it is the partner's file, say that only the partner can change it and give a short line the customer can send them, such as 「案件・要員の一覧を自動で取り込みたいので、共有を『リンクを知っている全員が閲覧可』にしていただけますか。」. End with 「共有を変えたら、ひとこと送ってください。このURLを飛ばすときは、そう送ってください。」 and go on with the other URLs meanwhile. Try the URL again when the customer says it was changed. For a page that needs the customer's account at the partner's site, say it cannot be imported and skip it.
-      - The listings are not in the downloaded HTML (the page draws them with JavaScript): open it with the page reader that `flow-ses:register-url-listings` Preflight names (`skills/register-url-listings/scripts/read-page.cjs` in this plugin, or its copy on GitHub), and read its `text` and `links`. When the listings show there, the URL's 読み方 is `ブラウザ`, and every host in its `hosts` goes into ドメイン too (the page fetches its data from them). When it returns `noBrowser`, say the page cannot be read without a browser in this environment, and skip it. When it returns `botCheck: true`, say the site shows a robot check (CAPTCHA) to automated access, so it cannot be imported, and skip it; do not try to get around it. A `downloadBlocked` error or `refusedHosts` are handled as the network refusal below, naming each host.
+      - `needsBrowser` or `botCheck`: say the page cannot be read without a browser in this environment, or that the site shows a robot check (CAPTCHA) to automated access so it cannot be imported, and skip it; do not try to get around it.
       - The network refuses the host: say in plain words that this session cannot reach that ドメイン, and name it. It must be allowed in the network settings of the environment this session runs in. Give the steps as hand work (as in Questions: no question card): open the settings of the 「Flow SES」 environment (the environment this session runs in), add the ドメイン to the allowed domains in its network settings, save, and press 「AI で導入を進める」 in the 導入ガイド again to open a new session (the setting applies to new sessions; 導入 resumes where it stopped). Skip the URL in this session and go on with the other URLs.
-   3. Work out how to read it and decide 形式:
-      - `表` (a spreadsheet, Excel, or CSV): leave out hidden tabs, rows, and columns, as `flow-ses:register-url-listings` does, and say how many were hidden; if the customer wants them read too, write `非表示も読む` for that URL or tab. Read every visible tab: which tabs hold 案件, which hold 要員, and which hold neither (担当者一覧, notes); whether one listing is one row or one column; the header row or label column; which cells make up a listing's 原文 and in what order; which cell gives the title; which cell is the 募集状況 and which of the values seen mean open and which mean stopped (or that there is none); and, for 要員, which cell links to the skill sheet.
-      - `ページ` (a web page, a Google Doc, a PDF, or a Word file): whether it lists the listings itself or links to one page per listing (and which links), whether the list is split over several pages (ページ送り: the 次へ link or page numbers, and how many pages there usually are), whether it holds 案件, 要員, or both and how to tell them apart, how one listing is separated from the next, where the title is, where the 募集状況 is and which words mean open (or that there is none), and the skill-sheet link for 要員.
-      Show it as a short table per tab or page, with one or two sample titles, and ask for the OK (「この読み方でよい」「今はしない」), with the question ending 「直すときは、下の「その他」に書いてください。」. This is the only check: fix what the customer corrects, and on the OK go on to 3 without asking again. On 「今はしない」, skip this URL. Do not write rules on the shape of 概要, on identity, or on sending mail, and never copy text that names people.
+   3. Fix the setting until the result is right, as 「Writing a setting」 says. For a table, say how many tabs, rows, and columns were hidden; if the customer wants them read too, set `includeHidden`. Then show, per tab or page, a short table: 案件 or 要員, how many listings came out, one or two sample titles you read from the 原文, the open 募集状況 values (and any `statusUnknown` values seen), and whether skill sheets were found. Ask for the OK (「この読み方でよい」「今はしない」), with the question ending 「直すときは、下の「その他」に書いてください。」. This is the only check: fix what the customer corrects, run the script again, and on the OK go on to 3 without asking again. On 「今はしない」, skip this URL. Do not write rules on the shape of 概要, on identity, or on sending mail, and never copy text that names people.
 3. Read that company's 会社スキル with `get_company_skill` and add the `## URL取り込み` section to it, with one `###` heading per URL, or replace the part for that URL when it is already there. If the company has no 会社スキル yet, start one with the template in 2.4 and leave out the sections that do not apply. The scheduled task finds every 会社スキル with this section.
 
-   ```markdown
+   ````markdown
    ## URL取り込み
 
-   取り込み: `flow-ses:register-url-listings` がこの節に従って読む。
+   取り込み: `flow-ses:register-url-listings` がこの節の設定でスクリプトを動かし、読み取り方に従って照合する。
 
    ### <URLの呼び名（例: 案件・要員一覧シート）>
 
-   - URL: <顧客が開くURL>
-   - 形式: 表 / ページ
-   - 読み方: ダウンロード / ブラウザ（ページのときだけ）
-   - 取得URL: <ダウンロードするURLが違うときだけ>
-   - ドメイン: <ダウンロードでつながるホスト、リダイレクト先も。ブラウザのときはページを開いてつながったホストすべて>
-   - タグ: <会社名>シート / <会社名>サイト
-
-   （表のとき）
-   | タブ | gid | 種類 | 向き | 見出し | 原文にするセル（順） | タイトル | 募集状況（募集中 / 終了） | スキルシート |
-   |---|---|---|---|---|---|---|---|---|
-   | <タブ名> | <gid> | 案件 / 要員 | 1行1件 / 1列1件 | <見出し行 or ラベル列> | <セル・列> | <セル・列> | <セル・列>: <募集中の値> / <終了の値> | <セル・列 or なし> |
-
-   （ページのとき）
-   - 載せ方: 1ページに一覧 / 1件ごとのページ（<一覧からのリンクの見分け方>）
-   - ページ送り: なし / <次へのリンクやページ番号の見分け方>（最大 <N> ページ）
-   - 種類: 案件 / 要員 / 両方（<見分け方>）
-   - 1件の区切り: <見出し・罫線など>
-   - タイトル: <どこか>
-   - 募集状況: <どこか>: <募集中の言葉> / <終了の言葉>（なければ「なし」）
-   - スキルシート: <リンクの場所 or なし>
-
-   - <向きや結合セル、ページの注意など。無ければ省く>
+   ```json url-import
+   <3 で確かめた設定。そのまま>
    ```
+
+   - ドメイン: <ダウンロードでつながるホスト、リダイレクト先も。ブラウザのときはページを開いてつながったホストすべて>
+   - タイトル: <原文のどこか（例: `■案件名：X` の X、氏名の行のイニシャルと年齢）>
+   - 概要の範囲: <原文のどこからどこまで>
+   - スキルシートの名前: <リンクの文字のまま / `{タイトル} スキルシート.xlsx`>（要員にシートがあるときだけ）
+   - <まるごと保存のとき: 1件の区切り・案件と要員の見分け方>
+   - <所属・商流・再配信などの読み方。無ければ省く>
+   ````
 
 4. Save it with `set_company_skill` as in 2.5, without showing the text or asking again: the OK in 2.3 covers it. Say in one line which company's 会社スキル got the URL.
 

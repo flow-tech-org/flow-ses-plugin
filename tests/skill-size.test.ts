@@ -17,17 +17,17 @@ export const SKILL_BYTE_BUDGET: Record<string, number> = {
   "evaluate-project-matchings": 11_500,
   "evaluate-recent-matchings": 8_000,
   "matching-rules": 37_000,
-  onboarding: 97_000,
+  onboarding: 95_000,
   "process-inbox": 27_500,
   "process-line": 11_500,
   "read-office-attachments": 3_500,
   "register-ses-partner-business-card": 18_000,
-  "register-url-listings": 18_500,
+  "register-url-listings": 15_500,
   "review-skill-dictionary": 6_000,
   "structured-conditions": 22_500,
 };
 
-const TOTAL_BYTE_BUDGET = 294_000;
+const TOTAL_BYTE_BUDGET = 289_000;
 
 function skillBytes(name: string) {
   return statSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url)).size;
