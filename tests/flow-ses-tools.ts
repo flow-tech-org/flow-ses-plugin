@@ -99,6 +99,7 @@ export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "set_mail_texts",
   "set_matching_instructions",
   "set_onboarding_scheduled_tasks",
+  "set_scheduled_task_notice_status",
   "sync_company_recent_mail",
   "sync_mail_ledger",
   "unlink_source_from_record",
