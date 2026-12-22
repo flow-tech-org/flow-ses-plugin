@@ -75,7 +75,7 @@ A Google Drive **folder** URL is not a sheet. Open the folder in the browser and
 
 **概要** is that one record's excerpt, saved with `overviewRecipe` on the call that saves the conditions: `create_project` / `create_candidate` (cut from that call's `sourceId`) or `update_project` / `update_candidate` (with the linked `sourceId` inside `overviewRecipe`; it must already be linked, though `match_*_overviews` may run before the link). The server cuts the excerpt from the stored 原文.
 
-- `coreRanges` items are `{ startText, endText }` copied from the 原文: `startText` is the start of the block's first line, `endText` the start of its last line (例: `{ "startText": "☆名　前：MT", "endText": "※広島県内フル常駐も可能" }`). The server takes the one line whose trimmed text starts with `startText` and the first line at or after it that starts with `endText`. When `startText` starts several lines, copy more of the line. Line numbers are rejected. Use several ranges when the record's lines are not one block, never to trim lines out of a block.
+- `coreRanges` items are `{ startText, endText }` copied from the 原文: `startText` is the start of the block's first line, `endText` the start of its last line (例: `{ "startText": "☆名　前：MT", "endText": "※広島県内フル常駐も可能" }`). The server takes the one line whose trimmed text starts with `startText` and the first line at or after it that starts with `endText`. When `startText` starts several lines, copy more of the line. Use several ranges when the record's lines are not one block, never to trim lines out of a block.
 - The excerpt keeps this record's lines only, including 必須 and 歓迎 lines, 単価, 場所, and 勤務, and skips the heading words. Do not add lines that are not in the source (no `会社:` or 区分), and do not invent skills or a 商流制限 line.
 - 商流, 所属, and 商流制限 keep the 原文 wording: never put them in `replacements`. The server rewrites the depth words from 自社's viewpoint only when it inserts the 概要 into a distribution or matching mail; the screen and `get_*` show the 原文 wording. So the stated depth fields must be right.
 - Use the same anchors in `preview_source_recipe`, `match_*_overviews`, and `overviewRecipe`, so the compared and saved text are the same. Preview with `preview_source_recipe` (same `sourceId`, no record id before create) only when `match_*_overviews` has not already checked the cut.
@@ -102,10 +102,10 @@ On-site words (`週1出社`, `週2日まで出社`, 常駐, フル出社) are no
 ## 単価
 
 - 月額 万円: `unitPriceKind` `MONTHLY`, `unitPriceMinManYen` / `unitPriceMaxManYen` (a stated end is 0–500). 時給・時間単価・円/時: `HOURLY`, `unitPriceMinYen` / `unitPriceMaxYen` (a stated end is 0–30000). One unit per record: when both appear, pick the stated one; never fill the unused unit.
-- `～100万` (tilde before) is the max only; `100万～` (tilde after) is the min only; `45～52万` is both; one value or `前後` is both. A missing end is `null` (unbounded). Never fill 0, 500, or 30000. Out-of-range stated values are rejected.
+- `～100万` (tilde before) is the max only; `100万～` (tilde after) is the min only; `45～52万` is both; one value or `前後` is both. A missing end is `null` (unbounded). Never fill 0, 500, or 30000.
 - Save the source amount as written. No margin or shift is applied at ingest.
 - 予算 / 単金 / 月額 / スキル見合い are 単価. `スキル見合い`, `相談可`, `応相談`, `調整可能`, `相談可能` set `rateNegotiable` true.
-- `monthlyUnitPriceBasis` (`null` is rejected; omitting the key keeps the stored value): `万円/人月`, `100%換算`, `稼働100%の場合` are `PER_PERSON_MONTH`; `稼働0.5で40万`, `この稼働での月額`, an unclear reading, and unstated are `AT_STATED_UTILIZATION`.
+- `monthlyUnitPriceBasis`: `万円/人月`, `100%換算`, `稼働100%の場合` are `PER_PERSON_MONTH`; `稼働0.5で40万`, `この稼働での月額`, an unclear reading, and unstated are `AT_STATED_UTILIZATION`.
 - `unitPriceTaxType`: `税抜` / `税別` are `EXCLUDED`, `税込` is `INCLUDED`.
 
 ## 再配信
@@ -140,20 +140,20 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 
 ## 商流の立場
 
-案件 only: `projectCondition.statedCommercialFlowPosition`, the listing company's position as written (1 to 5, or `null` for 不明; the server rejects 0 and 6 or more). Not 商流制限 and not 所属; do not copy one into another.
+案件 only: `projectCondition.statedCommercialFlowPosition`, the listing company's position as written (1 to 5, or `null` for 不明). Not 商流制限 and not 所属; do not copy one into another.
 
 - エンド / エンド直 / 元請 / 一次請け → 1; 二次請け / 元請直 → 2; 三次請け → 3; 四次請け → 4; 五次請け or more → 5.
 - Arrows (`エンド → 弊社`, `クライアント → 弊社`, `現場→弊社`, `顧客 → 弊社`): the last `弊社` is the listing company, and its place counted from the start is the value (`エンド → 弊社` is 1, `エンド → 元請 → 弊社` is 2).
-- Anything else (例: Sier→上位) is `null` (不明). `0` is not used, and エンド is never `null`.
+- Anything else (例: Sier→上位) is `null` (不明). エンド is never `null`.
 - `直（貴社まで/元請）` is both 商流制限 SELF 0 and 商流の立場 1.
 
 ## 商流制限
 
 案件 only: `projectCondition.commercialFlowLimitBase` and `statedCommercialFlowLimitDepth`, always together and as written (SELF 0–4, LISTER 0–5). Never subtract 1 for a 協力会社; the server computes 自社's `commercialFlowMaxDepth`.
 
-- `SELF` (counted from the receiver): `貴社まで` / `貴社プロパーまで` / `貴社社員まで` → SELF 0; `貴社N社先まで` → SELF N. `御社` / `貴社様` / `御社様` are `貴社`.
+- `SELF` (counted from the receiver): `貴社まで` / `貴社プロパーまで` / `貴社社員まで` / `貴社個人まで` → SELF 0; `貴社N社先まで` → SELF N. `御社` / `貴社様` / `御社様` are `貴社`.
 - `LISTER` (counted from the listing company): `弊社まで` / `弊社社員まで` → LISTER 0; `弊社N社下` / `弊社N社先` / `弊社N社下社員まで` / `弊社一社先` → LISTER N; a bare `N社先` / `N社下` → LISTER N (`2社先まで` → LISTER 2).
-- SELF 5 or more and LISTER 6 or more mean no limit: send both `null`. Only one of the two is rejected.
+- SELF 5 or more and LISTER 6 or more mean no limit: send both `null`.
 - `支援費NG`, `貴社社員を優先`, `貴社所属個人事業主を優先` are not depths. Do not invent a limit.
 - Read depths from the source, never back from a saved 概要.
 
@@ -167,12 +167,13 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 - 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. `即日` / `即日のみ` / `即日開始`, `随時`, and no start at all are the current Asia/Tokyo month. `随時` is not rewritten as 即日, and `即日以外の開始日` is not 即日.
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
-- 要員 `isForeignNationality`; 案件 `soloProprietorAllowed` / `foreignNationalityAllowed`.
+- 要員 `isForeignNationality`; 案件 `foreignNationalityAllowed`.
+- 案件 `soloProprietorAllowed`: a 商流制限 of `社員まで` / `プロパーまで` (`貴社社員まで`, `貴社正社員まで`) is `false`, unless the source also accepts 個人事業主 (`個人事業主可`, `個人事業主は直接契約`). `貴社個人まで` is `true`.
 - 要員 `isSoloProprietor`, from the body, cell, and 会社スキル: the person's own 所属 or 雇用形態 `フリーランス`, `所属フリーランス` (`弊社所属フリーランス`, `1社先所属フリーランス`), or `個人事業主` is `true`; `正社員`, `契約社員`, `N社先正社員` is `false`. A sentence addressed to everyone in the mail (`弊社所属フリーランス人材`) counts for each of them. Past freelance work in the PR or history does not decide it. When it cannot be decided, pass `isSoloProprietor: null` (未設定) and register the 要員. Do not read the skill sheet for it.
 
 ### 年齢
 
-案件 `ageMin` / `ageMax`: only stated ends, each 15–99 (out of range is rejected). Never fill or clamp to 15 or 99.
+案件 `ageMin` / `ageMax`: only stated ends, each 15–99. Never fill or clamp to 15 or 99.
 
 - Numbers stay numbers: `35歳以下` / `35歳まで` / `～35歳` → max 35; `30歳以上` / `30歳～` → min 30; `30歳～40歳` / `30～40歳` → 30 and 40; a bare `30歳` → 30 and 30.
 - Decades are ages, never dropped. 前半 is always the decade's 0, 半ば always 3, 後半 always 9, whether it is the min or the max (the inner band is not used; `くらい` / `程度` change nothing). A bare `N代` is N0 to N9.

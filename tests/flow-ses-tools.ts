@@ -71,6 +71,7 @@ export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "list_outlook_rules",
   "list_projects",
   "list_record_sources",
+  "list_scheduled_task_notices",
   "list_url_sources",
   "match_candidate_overviews",
   "match_project_overviews",
