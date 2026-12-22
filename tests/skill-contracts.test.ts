@@ -24,7 +24,7 @@ const CONTRACTS: Record<string, Contract> = {
     writes: ["create_matching"],
   },
   "evaluate-recent-matchings": {
-    required: ["get_scheduled_task_last_start", "record_scheduled_task_start", "list_projects", "list_candidates", "notify_new_matchings"],
+    required: ["get_scheduled_task_last_start", "record_scheduled_task_start", "list_projects", "list_candidates", "report_scheduled_task_notices", "notify_new_matchings"],
     writes: ["record_scheduled_task_start", "notify_new_matchings"],
   },
   "matching-rules": {
