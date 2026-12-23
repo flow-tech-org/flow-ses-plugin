@@ -84,7 +84,7 @@ const CONTRACTS: Record<string, Contract> = {
   },
   "structured-conditions": {
     required: ["add_candidate_attachment", "get_candidate_attachment_download_link"],
-    writes: ["add_candidate_attachment", "create_url_source", "create_project", "create_candidate", "report_scheduled_task_notices", "update_project", "update_candidate"],
+    writes: ["add_candidate_attachment", "create_attachment_upload_link", "create_url_source", "create_project", "create_candidate", "report_scheduled_task_notices", "update_project", "update_candidate"],
   },
 };
 

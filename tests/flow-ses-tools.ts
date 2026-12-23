@@ -4,6 +4,7 @@ export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "add_candidate_attachment",
   "add_company_contact",
   "add_project_attachment",
+  "create_attachment_upload_link",
   "create_candidate",
   "create_candidate_distribution_draft",
   "create_collaboration_comment",
