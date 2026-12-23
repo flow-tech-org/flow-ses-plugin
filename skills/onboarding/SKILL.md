@@ -250,7 +250,7 @@ Say first, in one message, that the AI already has default rules, that you will 
    - 単価とマージン (ask together as one item): 既定は、税込は1.1で割って税別にそろえ、案件と要員の稼働率が重なる範囲のどこかで「案件の上限 ≥ 要員の下限」なら候補にする（差が0円でも可、安い要員は残す）。「1人月あたり」は1人がフルに働く月額、「この稼働割合の月額」は範囲のどの稼働率でもその金額、時給は×160時間で1人月あたりにする（例: 案件「稼働0.5〜0.8で24〜32万」は1人月あたり最大64万）。稼働率が両方とも未記載なら1.00で比べる。単価が書かれていないものは比べずに残す。既定ではマージン（差を何円以上残すか）は見ない。Ask it with only the choices 「このまま」「あとは全部このまま」 (no 「使わない」: 単価 is always compared). End the default with 「このままでよいですか。」 only, not 「変えますか。使わないですか。」, with no separate margin question or margin choice. End the question with 「マージンを見るときや変えるときは、下の「その他」に書いてください。例: 月単価は差を5万円以上、単価相談可なら3万円以上、時給は差を300円以上。」 so the customer writes the 月単価, 時給, and 単価相談可 amounts together. Say in the question that for この稼働割合の月額 the 月単価 amount is taken at the 稼働率 (例: 5万円なら、稼働0.5では2.5万円). When the free answer gives a 月単価 amount but says nothing on 時給 or 単価相談可, do not ask again: save what was written (時給 then has no margin, and 単価相談可 uses the same amount).
    - 派遣契約必須の案件: 派遣契約必須の案件もマッチングする（外したいときは絞り込み方に書く）
 2. 比較の仕方 (after reading both overviews and the skill sheet):
-   - 必須・歓迎の判定: 案件の必須と歓迎の項目ごとに、要員が満たすかを ◯（満たす）・△（一部足りない。例: 経験年数が足りない、スキルの一部が足りない）・✕（記載がない・合わない）で判定する。必須がすべて◯なら合う。ただし必須が2つ以上あるときは△を1つまで認める。✕があれば作らない。歓迎は判断に使わない（理由には書く）
+   - 必須・歓迎の判定: 案件の必須と歓迎の項目ごとに、要員が満たすかを ◯（満たす）・△（一部足りない。例: 経験年数が不足か不明、スキルの一部が足りない）・✕（記載がない・合わない）で判定する。必須がすべて◯なら合う。ただし必須が2つ以上あるときは△を1つまで認める。✕があれば作らない。歓迎は判断に使わない（理由には書く）
    - 主業務と売り方: 言語が同じでも、案件の主な仕事と要員の経験・売り方の方向が違えば作らない
    - ほかに、作りたくない組み合わせや足したいチェック（例: 金融系の案件に外国籍の要員は出さない、出社がある案件は通勤が片道1時間半までの要員だけにする）。既定では通勤は見ない
 3. 理由の書き方 (the matching reason is pasted into the partner proposal mail as 「マッチング理由：」):
