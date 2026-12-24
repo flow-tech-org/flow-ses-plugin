@@ -76,7 +76,7 @@ Ask every question to the customer with this session's question tool with choice
 Goal: the flow-ses connector works in this session. Only the customer can connect it, because it needs their Flow SES sign-in and consent. Guide them step by step. For each of 1 and 2, give the steps in one message and end it with 「終わったら、ひとこと送ってください。」 (hand work, as in Questions: no question card), then wait for the customer's next message. If it says something does not work, ask what they see on the screen (free answer) and help from there.
 
 1. If the flow-ses plugin is not installed (this skill was read from GitHub, not loaded as `/flow-ses:onboarding`):
-   1. Open https://claude.ai/customize/plugins and choose 「追加」→「マーケットプレイスを追加」→「リポジトリから追加」.
+   1. Open https://claude.ai/customize/plugins and choose 「追加」→「マーケットプレイスを追加」.
    2. In URL, enter `flow-tech-org/flow-ses-plugin`, leave 「自動的に同期」 on, and press 「同期」.
    3. In プラグインの探索, search for 「Flow SES」, select it, and press 「追加」.
 2. In the Flow SES plugin, open the 「コネクタ」 tab, connect `flow-ses`, sign in to Flow SES, and allow access. There is no URL to type. In Japanese, call connecting the connector 「連携」 (for example 「「flow-ses」を連携します」), never 「接続」.
