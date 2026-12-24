@@ -2,11 +2,11 @@
 
 Flow SES の案件・要員・マッチングの台帳に Claude をつなぎ、メール取り込み・マッチング作成・導入を進めます。
 
-Claude のプラグインです。flow-ses コネクタの接続先と、作業ごとのスキルが入っています。Flow SES のアカウントでサインインしないと使えません。
+Claude のプラグインです。入れるのは、導入と定期実行を受け持つ Flow SES の管理者だけです。ほかのメンバーはプラグインを入れず、Claude で flow-ses のコネクタを連携するだけで使えます（Team / Enterprise では組織のオーナーが組織に追加したもの、個人プランでは自分で追加したカスタムコネクタ）。flow-ses コネクタの接続先と、作業ごとのスキルが入っています。Flow SES のアカウントでサインインしないと使えません。
 
 ## 入れ方
 
-- **claude.ai（Pro / Max / Team / Enterprise の各メンバー）:** [カスタマイズ → プラグイン](https://claude.ai/customize/plugins) で「追加」→「マーケットプレイスを追加」を押し（個人プランでは続けて「リポジトリから追加」を押します）、URL にこのリポジトリ（`flow-tech-org/flow-ses-plugin`）を入れて、「自動的に同期」はオンのまま「同期」を押します。次にプラグインの探索で「Flow SES」を検索して選び「追加」を押し、プラグインの「コネクタ」タブで flow-ses を連携します（プラグインを入れただけではコネクタは追加されません）。連携するとコネクタ一覧にも入り、定期実行からも使えます。
+- **claude.ai（Pro / Max / Team / Enterprise の管理者）:** [カスタマイズ → プラグイン](https://claude.ai/customize/plugins) で「追加」→「マーケットプレイスを追加」を押し（個人プランでは続けて「リポジトリから追加」を押します）、URL にこのリポジトリ（`flow-tech-org/flow-ses-plugin`）を入れて、「自動的に同期」はオンのまま「同期」を押します。次にプラグインの探索で「Flow SES」を検索して選び「追加」を押し、プラグインの「コネクタ」タブで flow-ses を連携します（プラグインを入れただけではコネクタは追加されません）。連携するとコネクタ一覧にも入り、定期実行からも使えます。
 - **Claude Code:** `/plugin marketplace add flow-tech-org/flow-ses-plugin` のあと `/plugin install flow-ses@flow-ses`。
 - **定期実行と Claude Code on the web:** プラグインのスキルが読み込まれない場合があります。そのときは `https://raw.githubusercontent.com/flow-tech-org/flow-ses-plugin/main/skills/<名前>/SKILL.md` を読めば同じ手順で動きます。定期実行も Claude Code on the web も Claude Code のセッションなので、claude.ai のコネクタの「常に許可」は効きません。人の見ていない回に「許可しますか」で止まらないよう、定期実行が使う環境のセットアップスクリプトで `~/.claude/settings.json` の `permissions.allow` に `mcp__flow-ses` を、`permissions.ask` にメールを送る send_ の4つを入れてください（導入スキルの手順6が貼る内容を示します）。
 
