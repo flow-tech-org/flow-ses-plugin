@@ -34,7 +34,7 @@ This skill is only the project-side search (step 2). Everything else is in `flow
 
 Also pass `excludeMatchedProjectId` = that project id. Candidates that already have a Matching row with this project are omitted, any matching status, including 却下 and お見送り. Do not use `relatedConditions` kind `MATCHING` for this exclusion. Do not call `excludeMatchedCandidateId`.
 
-Also pass `excludeCompanyIds` = [that project's company id] (the linked company with role `PROJECT_OWNER`) when the project has a company. Candidates linked to that company are omitted before any read, so 同社同士 pairs never enter the search. A project with no company passes nothing. Keep the 同社同士 check after `get_*` as a backstop.
+Also pass `excludeCompanyIds` = [that project's company id] when the project has a company without `ownSalesDesk: true`. Candidates linked to that company are omitted before any read. A project with no company, or an `ownSalesDesk` one, passes nothing. Keep the 同社同士 check after `get_*` as a backstop.
 
 Map a stated project value onto `candidateCondition`:
 

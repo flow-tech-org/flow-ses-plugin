@@ -37,7 +37,7 @@ How to apply them:
 - If a point in an instruction is unclear, follow the matching skill for that point and say which point in the result.
 
 
-Every rule of the matching skill is a default that an instruction may change, including 募集終了 and how `reason` is written. Two things stay as they are: `create_matching` rejects a same-company pair and returns an existing pair as `reused: true`, and the matching skill writes nothing but `create_matching`.
+Every rule of the matching skill is a default that an instruction may change, including 募集終了 and how `reason` is written. Two things stay as they are: `create_matching` rejects a 同社同士 pair and returns an existing pair as `reused: true`, and the matching skill writes nothing but `create_matching`.
 
 ## One fork per anchor
 
@@ -105,7 +105,7 @@ The rule is 案件の上限 ≥ 要員の下限 + マージン, at a 稼働率 b
 
 **単価 is decided once:** the list filter only narrows the pool, and the decision is the one 単価の比べ方 check on the stored values of the two `get_*` payloads. Never compare or look for amounts in overview text, the skill sheet, or attachments. A null bound keeps the pair, and so does a pair of different kinds. Do not pass 0, 500, or 30000 to stand in for a null bound.
 
-**Same-company ban (required):** the list search does not drop every same-company pair. After `get_*`, when both sides show the same `companyId` (prefer role `PROJECT_OWNER` vs `CANDIDATE_SUPPLIER`; if role is missing, the sole / primary linked company on each side), skip as `matching_skipped` / `同社同士`. Records with no company stay: missing is not 同社同士, and neither is a 自社 candidate (`ownCompany: true`). Do not call `create_matching` for a same-company pair just to check; it rejects it (`SAME_COMPANY_MATCHING_NOT_ALLOWED`).
+**Same-company ban (required):** after `get_*`, when both sides show the same `companyId` in `companies`, skip as `matching_skipped` / `同社同士`. A company with `ownSalesDesk: true` (自社の営業窓口) is not banned: judge its pairs like any other. Records with no company stay: missing is not 同社同士, and neither is a 自社 candidate (`ownCompany: true`). Do not call `create_matching` for a same-company pair just to check; it rejects it (`SAME_COMPANY_MATCHING_NOT_ALLOWED`).
 
 Do not create a pair already paired in a MATCHING. `create_matching` is idempotent: `reused: true` is an existing pair, not a new create, and is not an error. Do not call it just to probe, and do not count `reused` as created.
 
