@@ -12,7 +12,7 @@ description: >-
 
 ## Scope summary
 
-How to turn one listing or mail into a 案件 (`projectCondition`) or 要員 (`candidateCondition`), its skill tags, its 原文, and its 概要 (the SOURCE_RECIPE excerpt). This is the only place these rules are written. Login, identity lookup (`match_*_overviews`), listing-URL canonicalization, per-company steps, and drafts are out of scope; each registration skill or 会社スキル owns those.
+How to turn one listing or mail into a 案件 (`projectCondition`) or 要員 (`candidateCondition`), its skill tags, its 原文, and its 概要 (the SOURCE_RECIPE excerpt). Login, identity lookup (`match_*_overviews`), listing-URL canonicalization, per-company steps, and drafts are out of scope; each registration skill or 会社スキル owns those.
 
 Order of precedence for every field: what the source states, then the 会社スキル's default for that company, then the default in [未記載のときの値](#未記載のときの値).
 
@@ -141,7 +141,7 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 
 ## 商流の立場
 
-案件 only: `projectCondition.statedCommercialFlowPosition`, the listing company's position as written (1 to 5, or `null` for 不明). Not 商流制限 and not 所属; do not copy one into another.
+案件 only: `projectCondition.statedCommercialFlowPosition`, the listing company's position as written (1 to 5, or `null` for 不明). Not 商流制限 and not 所属.
 
 - エンド / エンド直 / 元請 / 一次請け → 1; 二次請け / 元請直 → 2; 三次請け → 3; 四次請け → 4; 五次請け or more → 5.
 - Arrows (`エンド → 弊社`, `クライアント → 弊社`, `現場→弊社`, `顧客 → 弊社`): the last `弊社` is the listing company, and its place counted from the start is the value (`エンド → 弊社` is 1, `エンド → 元請 → 弊社` is 2).
@@ -155,12 +155,12 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 - `SELF` (counted from the receiver): `貴社まで` / `貴社プロパーまで` / `貴社社員まで` / `貴社個人まで` → SELF 0; `貴社N社先まで` → SELF N. `御社` / `貴社様` / `御社様` are `貴社`.
 - `LISTER` (counted from the listing company): `弊社まで` / `弊社社員まで` → LISTER 0; `弊社N社下` / `弊社N社先` / `弊社N社下社員まで` / `弊社一社先` → LISTER N; a bare `N社先` / `N社下` → LISTER N (`2社先まで` → LISTER 2).
 - SELF 5 or more and LISTER 6 or more mean no limit: send both `null`.
-- `支援費NG`, `貴社社員を優先`, `貴社所属個人事業主を優先` are not depths. Do not invent a limit.
+- `支援費NG`, `正社員限定` (no 貴社 / 弊社), `貴社社員を優先`, `貴社所属個人事業主を優先` are not depths. Do not invent a limit.
 - Read depths from the source, never from a saved 概要.
 
 ## 所属
 
-要員 only: `candidateCondition.statedAffiliationDepth` as written: `弊社` / `自社` / `弊社正社員` / `弊社所属` → 0; `N社先` / `N社下` → N; 6 or more → 5. Not written is `null` (不明), not 弊社. Do not apply 所属 to 商流制限.
+要員 only: `candidateCondition.statedAffiliationDepth` as written: `弊社` / `自社` / `弊社正社員` / `弊社所属` → 0; `N社先` / `N社下` → N; 6 or more → 5. Not written is `null` (不明), not 弊社.
 
 ## 都道府県・開始・年齢・その他
 
@@ -169,8 +169,8 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `foreignNationalityAllowed`.
-- 案件 `soloProprietorAllowed`: a 商流制限 of `社員まで` / `プロパーまで` (`貴社社員まで`, `貴社正社員まで`) is `false`, unless the source also accepts 個人事業主 (`個人事業主可`, `個人事業主は直接契約`). `貴社個人まで` is `true`.
-- 要員 `isSoloProprietor`, from the body, cell, and 会社スキル: the person's own 所属 or 雇用形態 `フリーランス`, `所属フリーランス` (`弊社所属フリーランス`, `1社先所属フリーランス`), or `個人事業主` is `true`; `正社員`, `契約社員`, `N社先正社員` is `false`. A sentence addressed to everyone in the mail (`弊社所属フリーランス人材`) counts for each of them. Past freelance work in the PR or history does not decide it. When it cannot be decided, pass `isSoloProprietor: null` (未設定) and register the 要員. Do not read the skill sheet for it.
+- 案件 `soloProprietorAllowed`, from any line of the listing (備考 too): 社員 only (`正社員限定`, `正社員のみ`, `貴社社員まで`, `貴社プロパーまで`) or 個人 refused (`個人事業主不可`, `フリーランスNG`) is `false`, unless the source also accepts 個人事業主 (`個人事業主可`, `個人事業主は直接契約`). `貴社個人まで` is `true`.
+- 要員 `isSoloProprietor`, from the body, cell, and 会社スキル: the person's own 所属 or 雇用形態 `フリーランス`, `所属フリーランス` (`弊社所属フリーランス`, `1社先所属フリーランス`), or `個人事業主` is `true`; `正社員`, `契約社員`, `N社先正社員` is `false`. A sentence addressed to everyone in the mail (`弊社所属フリーランス人材`) counts for each of them. Past freelance work in the PR or history does not decide it. When it cannot be decided, pass `isSoloProprietor: null` (未設定) and register the 要員.
 
 ### 年齢
 
