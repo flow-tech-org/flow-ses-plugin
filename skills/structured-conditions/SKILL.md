@@ -12,13 +12,13 @@ description: >-
 
 ## Scope summary
 
-How to turn one listing or mail into a 案件 (`projectCondition`) or 要員 (`candidateCondition`), its skill tags, its 原文, and its 概要 (the SOURCE_RECIPE excerpt). This is the only place these rules are written: the registration and inbox skills point here and do not restate them. Login, identity lookup (`match_*_overviews`), listing-URL canonicalization, per-company steps, and drafts are out of scope; each registration skill or 会社スキル owns those.
+How to turn one listing or mail into a 案件 (`projectCondition`) or 要員 (`candidateCondition`), its skill tags, its 原文, and its 概要 (the SOURCE_RECIPE excerpt). This is the only place these rules are written. Login, identity lookup (`match_*_overviews`), listing-URL canonicalization, per-company steps, and drafts are out of scope; each registration skill or 会社スキル owns those.
 
 Order of precedence for every field: what the source states, then the 会社スキル's default for that company, then the default in [未記載のときの値](#未記載のときの値).
 
 ## 意味で振り分ける
 
-Meaning wins over the heading and over where the line sits (単価 block, 勤務 block, or 案件内容 prose). Companies format text differently; the word lists below are examples, not a closed list, and the same meaning goes to the same field. Move a whole line; do not cut words out of the middle of a sentence. If one line mixes a skill requirement with 単価 or 勤務, keep the whole line where its main meaning is: a skill requirement stays in the 概要, a 単価 or 勤務 line goes on that field.
+Meaning wins over the heading and over where the line sits (単価 block, 勤務 block, or 案件内容 prose). The word lists below are examples; the same meaning goes to the same field. Move whole lines, never part of a sentence. If one line mixes a skill requirement with 単価 or 勤務, keep the whole line where its main meaning is: a skill requirement stays in the 概要, a 単価 or 勤務 line goes on that field.
 
 Identity lines with no structured field (氏名, 案件名) stay in the 原文 and in that record's 概要.
 
@@ -126,8 +126,8 @@ When only one end is stated: a 案件 with no max gets 5, and with no min gets m
 | `フル常駐` / `完全常駐` / `フル出社` / `出社のみ` / `フル出社必須` / `リモート不可` | 5–5, unless the same source allows remote: then include the allowed weeks | — |
 | `フル常駐可能` / `フル出社可能` / `常駐可` / `出社可` (can, not must) | — | 0–5 |
 | `フルリモート` (no 可) | 0–0 | — |
-| `フルリモート可` | 0–5 | 0–5 |
-| `フルリモート可、出社も可` / `フルリモート可、フル出社可` | 0–5 | 0–5 |
+| `基本テレワーク` / `基本リモート` (no count; not `reviewRequired`) | 0–5 | — |
+| `フルリモート可` (also with `出社も可` / `フル出社可`) | 0–5 | 0–5 |
 | `一部出社` / `リモート併用` / `週N日出社` (N 1–4) | N's range, never 5 | N's range, never 5 |
 | `一部リモート可` (no count) | 1–5 | — |
 | `一部リモート可（週N程度）` (N is remote days) | (5−N)–5, so `週1程度` is 4–5 | — |
@@ -137,7 +137,7 @@ When only one end is stated: a 案件 with no max gets 5, and with no min gets m
 
 A 案件 includes implicit 常駐 (週5) and a 要員 includes implicit フルリモート (週0), unless the source states a style without 可 (`フルリモート` on a 案件, `常駐` / `フル出社` / `フル常駐` on a 要員).
 
-Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `顔合わせ出社` (onboarding; `初日出社OK` is not `出社可`), `月1` / `月数回` / `月1程度の出社応相談`, and a bare `出社応相談`. Example: `リモート希望（初日出社OK、月1程度の出社応相談）` is 0–0.
+Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ出社` (onboarding; `初日出社OK` is not `出社可`), `月1` / `月数回` / `月1程度の出社応相談`, and a bare `出社応相談`. Example: `リモート希望（初日出社OK、月1程度の出社応相談）` is 0–0.
 
 ## 商流の立場
 
@@ -156,7 +156,7 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 - `LISTER` (counted from the listing company): `弊社まで` / `弊社社員まで` → LISTER 0; `弊社N社下` / `弊社N社先` / `弊社N社下社員まで` / `弊社一社先` → LISTER N; a bare `N社先` / `N社下` → LISTER N (`2社先まで` → LISTER 2).
 - SELF 5 or more and LISTER 6 or more mean no limit: send both `null`.
 - `支援費NG`, `貴社社員を優先`, `貴社所属個人事業主を優先` are not depths. Do not invent a limit.
-- Read depths from the source, never back from a saved 概要.
+- Read depths from the source, never from a saved 概要.
 
 ## 所属
 
@@ -165,7 +165,7 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 ## 都道府県・開始・年齢・その他
 
 - 都道府県: one JIS 2-digit `prefectureCode` (東京 = `13`). 全国 or several prefectures is a note, not one code. A station implies its prefecture; keep the station line in the 概要.
-- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. `即日` / `即日のみ` / `即日開始`, `随時`, and no start at all are the current Asia/Tokyo month. `随時` is not rewritten as 即日, and `即日以外の開始日` is not 即日.
+- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. A month without a year is the next one from the source's date (its own month included), but one of the two months just before it is that past month: in a 2026-12 mail, `2月` is 2027-02 and `11月` is 2026-11. `即日` / `即日のみ`, `随時`, and no start are the current Asia/Tokyo month; `即日以外の開始日` is not 即日.
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `foreignNationalityAllowed`.
@@ -177,7 +177,7 @@ Not a work style, so set nothing from them: `初日出社` / `初日のみ` / `�
 案件 `ageMin` / `ageMax`: only stated ends, each 15–99. Never fill or clamp to 15 or 99.
 
 - Numbers stay numbers: `35歳以下` / `35歳まで` / `～35歳` → max 35; `30歳以上` / `30歳～` → min 30; `30歳～40歳` / `30～40歳` → 30 and 40; a bare `30歳` → 30 and 30.
-- Decades are ages, never dropped. 前半 is always the decade's 0, 半ば always 3, 後半 always 9, whether it is the min or the max (the inner band is not used; `くらい` / `程度` change nothing). A bare `N代` is N0 to N9.
+- Decades are ages, never dropped. 前半 is always the decade's 0, 半ば always 3, 後半 always 9, whether it is the min or the max (`くらい` / `程度` change nothing). A bare `N代` is N0 to N9.
   - `30代前半` alone → 30 and 30; `30代半ば` → 33 and 33; `40代後半` → 49 and 49; `30代` → 30 and 39.
   - A range takes the left word for min and the right for max: `30代前半～40代後半` → 30 and 49; `30代半ば～40代後半` → 33 and 49; `30代後半～40代前半` → 39 and 40; `30代～40代` → 30 and 49.
   - Open ends: `30代～` / `30代以上` → min 30; `～40代後半` / `40代後半まで` / `40代後半以下` → max 49; `～40代前半` → max 40; `40代後半～` → min 49.
