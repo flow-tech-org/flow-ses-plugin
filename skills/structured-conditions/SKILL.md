@@ -46,9 +46,9 @@ Not skills: 単価, places, dates, work style, headcount, interviews, age, gende
 
 ### 辞書との関係
 
-Write each skill name as the listing writes it, with no dictionary lookup: the server tags the skill whose name or alias equals the name, and makes a new skill from any other name. Ingests make no other change to the スキル辞書 (no `update_skill` or `delete_skill`); grouping spellings and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`). So never leave a skill out because it may not be in the dictionary.
+Write each skill name as the listing writes it, with no dictionary lookup: the server tags the skill whose name or alias equals the name, and makes a new skill from any other name. Ingests make no other change to the スキル辞書 (no `update_skill` or `delete_skill`); grouping spellings and 上位スキル are the スキル辞書の整理 run's work (`flow-ses:review-skill-dictionary`).
 
-Pass the names as `skills` inside `projectCondition` / `candidateCondition`, on the same call that saves the other conditions. `skills` replaces the tags, omitting it keeps them, and `[]` clears them. Skill lines stay in the 概要 and the 原文; tags are an index, not a copy of the sentences.
+Pass the names as `skills` inside `projectCondition` / `candidateCondition`, on the same call that saves the other conditions. `skills` replaces the tags, omitting it keeps them, and `[]` clears them.
 
 ## スキルシート
 
@@ -165,7 +165,7 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 ## 都道府県・開始・年齢・その他
 
 - 都道府県: one JIS 2-digit `prefectureCode` (東京 = `13`). 全国 or several prefectures is a note, not one code. A station implies its prefecture; keep the station line in the 概要.
-- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. A month without a year is the next one from the source's date (its own month included), but one of the two months just before it is that past month: in a 2026-12 mail, `2月` is 2027-02 and `11月` is 2026-11. `即日` / `即日のみ`, `随時`, and no start are the current Asia/Tokyo month; `即日以外の開始日` is not 即日.
+- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. A month without a year is the next one from the source's date (its own month included), but one of the two months just before it is that past month: in a 2026-12 mail, `2月` is 2027-02 and `11月` is 2026-11. `即日` / `即日のみ`, `随時`, and no start are the current Asia/Tokyo month; `即日以外の開始日` is not 即日. A wait from the decision (`案件確定後1ヶ月`, `決定後2週間少々`) is the month of the source's date plus that wait: in a 2026-12-25 mail, both are 2027-01.
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `foreignNationalityAllowed`.
