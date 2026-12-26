@@ -103,7 +103,7 @@ On-site words (`週1出社`, `週2日まで出社`, 常駐, フル出社) are no
 ## 単価
 
 - 月額 万円: `unitPriceKind` `MONTHLY`, `unitPriceMinManYen` / `unitPriceMaxManYen` (a stated end is 0–500). 時給・時間単価・円/時: `HOURLY`, `unitPriceMinYen` / `unitPriceMaxYen` (a stated end is 0–30000). One unit per record: when both appear, pick the stated one; never fill the unused unit.
-- `～100万` (tilde before) is the max only; `100万～` (tilde after) is the min only; `45～52万` is both; one value or `前後` is both. A missing end is `null` (unbounded). Never fill 0, 500, or 30000.
+- `～100万` (tilde before) is the max only; `100万～` (tilde after) is the min only; `45～52万` is both; one value or `前後` is both. A missing end is `null` (unbounded).
 - Save the source amount as written. No margin or shift is applied at ingest.
 - 予算 / 単金 / 月額 / スキル見合い are 単価. `スキル見合い`, `相談可`, `応相談`, `調整可能`, `相談可能` set `rateNegotiable` true.
 - `monthlyUnitPriceBasis`: `万円/人月`, `100%換算`, `稼働100%の場合` are `PER_PERSON_MONTH`; `稼働0.5で40万`, `この稼働での月額`, an unclear reading, and unstated are `AT_STATED_UTILIZATION`.
@@ -165,7 +165,7 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 ## 都道府県・開始・年齢・その他
 
 - 都道府県: one JIS 2-digit `prefectureCode` (東京 = `13`). 全国 or several prefectures is a note, not one code. A station implies its prefecture; keep the station line in the 概要.
-- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. A month without a year is the next one from the source's date (its own month included), but one of the two months just before it is that past month: in a 2026-12 mail, `2月` is 2027-02 and `11月` is 2026-11. `即日` / `即日のみ`, `随時`, and no start are the current Asia/Tokyo month; `即日以外の開始日` is not 即日. A wait from the decision (`案件確定後1ヶ月`, `決定後2週間少々`) is the month of the source's date plus that wait: in a 2026-12-25 mail, both are 2027-01.
+- 開始 `startYearMonth` (`YYYY-MM`): a stated month stays, even with `即日` or `随時` in the same sentence. A month without a year is the next one from the source's date (its own month included), but one of the two months just before it is that past month: in a 2026-12 mail, `2月` is 2027-02 and `11月` is 2026-11. Of two months, take the earlier (`1or2月` is 2027-01). `即日` / `即日のみ`, `随時`, and no start are the current Asia/Tokyo month; `即日以外の開始日` is not 即日. A wait from the decision (`案件確定後1ヶ月`, `決定後2週間少々`) is the month of the source's date plus that wait: in a 2026-12-25 mail, both are 2027-01.
 - 案件 `requiredGender`: `MALE` / `FEMALE` only when required (歓迎 is a note).
 - 案件 `dispatchContractRequired`: `true` when the source requires a 派遣契約; never `false`.
 - 要員 `isForeignNationality`; 案件 `foreignNationalityAllowed`.
@@ -174,16 +174,16 @@ Not a work style; set nothing: `初日出社` / `初日のみ` / `顔合わせ�
 
 ### 年齢
 
-案件 `ageMin` / `ageMax`: only stated ends, each 15–99. Never fill or clamp to 15 or 99.
+案件 `ageMin` / `ageMax`: only stated ends, each 15–99.
 
 - Numbers stay numbers: `35歳以下` / `35歳まで` / `～35歳` → max 35; `30歳以上` / `30歳～` → min 30; `30歳～40歳` / `30～40歳` → 30 and 40; a bare `30歳` → 30 and 30.
-- Decades are ages, never dropped. 前半 is always the decade's 0, 半ば always 3, 後半 always 9, whether it is the min or the max (`くらい` / `程度` change nothing). A bare `N代` is N0 to N9.
-  - `30代前半` alone → 30 and 30; `30代半ば` → 33 and 33; `40代後半` → 49 and 49; `30代` → 30 and 39.
+- Decades are ages. In a range or with an open end, 前半 is the decade's 0, 半ば 3, 後半 9, as min or max (`くらい` / `程度` change nothing). `N代` and `N代可` set only the max (`50代` → max 59); `N代のみ` / `N代限定` is N0 to N9.
+  - Alone, only the max: `30代前半` → 34; `30代半ば` → 36; `40代後半` → 49.
   - A range takes the left word for min and the right for max: `30代前半～40代後半` → 30 and 49; `30代半ば～40代後半` → 33 and 49; `30代後半～40代前半` → 39 and 40; `30代～40代` → 30 and 49.
   - Open ends: `30代～` / `30代以上` → min 30; `～40代後半` / `40代後半まで` / `40代後半以下` → max 49; `～40代前半` → max 40; `40代後半～` → min 49.
-- A decade and a number in one sentence: the number with 以上 / 以下 / まで / ～ wins (`35歳以下（30代歓迎）` → max 35); a lone number without one uses the decade (`30代前半（35歳）` → 30 and 30).
+- A decade and a number in one sentence: the number with 以上 / 以下 / まで / ～ wins (`35歳以下（30代歓迎）` → max 35); a lone number without one uses the decade (`30代前半（35歳）` → max 34).
 
-要員 `ageYears`: one person's stated age (`35歳`), 15–99, as a snapshot. A decade or a range (`30代`, `35歳以下`) is not one person's age: leave it `null`.
+要員 `ageYears`: one person's stated age (`35歳`), 15–99, as a snapshot. A decade or a range (`30代`, `35歳以下`) is `null`.
 
 ## 要員の性別
 
