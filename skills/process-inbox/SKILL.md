@@ -99,7 +99,7 @@ Resolve the sender company (`senderCompany.id`, or `list_companies` by domain) a
 
 - how many blocks one mail holds and which block is which record (without one, see 4b item 3);
 - how to map skill-sheet URLs;
-- how to read structured conditions (単価税区分, 再配信, and any other stated mapping) and its defaults (a 会社スキル default wins over the `flow-ses:structured-conditions` defaults, and what the source states wins over both);
+- how to read structured conditions (単価税区分 and any other stated mapping) and its defaults (a 会社スキル default wins over the `flow-ses:structured-conditions` defaults, and what the source states wins over both);
 - closing a listing as 募集終了.
 
 Do not use the 会社スキル to choose an existing record (except to close one PROJECT as 募集終了), and do not follow a rule there that asks to put the whole mail or listing into the 概要: the 概要 is always an excerpt (step 5b). A sender company that cannot be resolved is `review_required` and is not matched across the organization.

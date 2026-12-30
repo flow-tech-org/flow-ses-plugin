@@ -111,7 +111,7 @@ On-site words (`週1出社`, `週2日まで出社`, 常駐, フル出社) are no
 
 ## 再配信
 
-`redistributionAllowed`: 再配信可 is `true`, 再配信不可 is `false`. When the 会社スキル says 再配信 is always 不可 regardless of the source, send `false` even if the source says 可.
+`redistributionAllowed`: 再配信可 is `true`, 再配信不可 (`一斉配信はお控えください`) is `false`. Leave it out when unstated: the app applies the 会社台帳 setting (不可 always saves `false`).
 
 ## 出社頻度
 
@@ -209,7 +209,7 @@ Send these when the source and the 会社スキル state nothing. A field not li
 | 単価 min / max | `null` | allowed |
 | `rateNegotiable` | `false` | rejected |
 | `unitPriceTaxType` | `EXCLUDED` | rejected |
-| `redistributionAllowed` | `true` | rejected |
+| `redistributionAllowed` | leave out | rejected |
 | 案件 `statedCommercialFlowPosition` | `null` (不明) | allowed |
 | 案件 商流制限 (base and depth) | `null` | allowed |
 | 案件 `soloProprietorAllowed` / `foreignNationalityAllowed` | `true` | rejected |

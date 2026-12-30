@@ -37,6 +37,7 @@ function skillBytes(name: string) {
 const EXTRA_FILE_BYTE_BUDGET: Record<string, number> = {
   "matching-rules/anchors.md": 4_000,
   "onboarding/screen-steps.md": 4_500,
+  "onboarding/scheduled-run-setup.sh": 2_000,
 };
 
 for (const [file, budget] of Object.entries(EXTRA_FILE_BYTE_BUDGET)) {

@@ -47,7 +47,7 @@ With more than 5 messages, run subagents in rounds as `flow-ses:process-inbox` 2
 
 ### 3. Read the message and the 会社スキル
 
-1. Read the company's 会社スキル once with `get_company_skill`. When it has a `## LINE取り込み` section, follow it for how to split a message into listings, which talk carries what, and 条件 rules (税区分, 再配信, and so on), as `flow-ses:process-inbox` follows a 会社スキル. Its other sections still apply to 条件.
+1. Read the company's 会社スキル once with `get_company_skill`. When it has a `## LINE取り込み` section, follow it for how to split a message into listings, which talk carries what, and 条件 rules (税区分 and so on), as `flow-ses:process-inbox` follows a 会社スキル. Its other sections still apply to 条件.
 2. Classify the message: `PROJECT`, `CANDIDATE`, both (one message with several listings), `FILE` (an image or file with no listing text of its own), or `NOT_LISTING` (greetings, thanks, scheduling, stickers, a question about one listing, a reply in a thread). `NOT_LISTING` stays unlinked and is counted in the Result; never create a record for it.
 3. `FILE`: when the same sender sent a `CANDIDATE` message in the same talk within 30 minutes before or after it and the file is that 要員's skill sheet (its name or text matches the 要員's initials, age, or skills), it belongs to that 要員 (step 5.3). When its `content.extractedText` is itself a listing, handle it as a `PROJECT` or `CANDIDATE` message whose 原文 is that text. Otherwise count it as `unmatchedFile`. When `content` is null and `contentError` is set, the file could not be saved from LINE: report `fileNotSaved`.
 

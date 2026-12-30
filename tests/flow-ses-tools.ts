@@ -95,6 +95,7 @@ export const FLOW_SES_TOOLS: ReadonlySet<string> = new Set([
   "set_company_distribution_acceptance",
   "set_company_distribution_greeting",
   "set_company_distribution_recipients",
+  "set_company_redistribution",
   "set_company_skill",
   "set_distribution_group",
   "set_mail_texts",
